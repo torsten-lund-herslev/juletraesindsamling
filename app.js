@@ -8,14 +8,14 @@ const roads = window.ROADS.map((road) => ({
 }));
 
 const config = window.APP_CONFIG || {};
-let supabase = null;
+let supabaseClient = null;
 if (config.supabaseUrl && config.supabaseAnonKey) {
   if (!window.supabase || !window.supabase.createClient) {
     document.querySelector("#road-list").textContent =
       "Kan ikke indlæse databasebiblioteket. Kontroller internetforbindelsen og genindlæs siden.";
   } else {
     try {
-      supabase = window.supabase.createClient(config.supabaseUrl, config.supabaseAnonKey);
+      supabaseClient = window.supabase.createClient(config.supabaseUrl, config.supabaseAnonKey);
     } catch (error) {
       document.querySelector("#road-list").textContent =
         "Kunne ikke forbinde til rutedatabasen: " + error.message;
@@ -55,11 +55,11 @@ function workerName() {
 }
 
 async function loadAssignments() {
-  if (!supabase) {
+  if (!supabaseClient) {
     assignments = JSON.parse(localStorage.getItem("juletrae-demo") || "{}");
     return;
   }
-  const { data, error } = await supabase
+  const { data, error } = await supabaseClient
     .from("road_assignments")
     .select("*");
   if (error) {
@@ -128,7 +128,7 @@ async function claimRoad(road) {
     return;
   }
 
-  if (!supabase) {
+  if (!supabaseClient) {
     assignments[road.id] = {
       road_id: road.id,
       worker_id: workerId,
@@ -137,7 +137,7 @@ async function claimRoad(road) {
     };
     localStorage.setItem("juletrae-demo", JSON.stringify(assignments));
   } else {
-    const { data, error } = await supabase.rpc("claim_road", {
+    const { data, error } = await supabaseClient.rpc("claim_road", {
       p_road_id: road.id,
       p_worker_id: workerId,
       p_worker_name: workerName(),
@@ -204,13 +204,13 @@ directionsButton.addEventListener("click", () => {
 
 completeButton.addEventListener("click", async () => {
   if (!selectedRoad) return;
-  if (!supabase) {
+  if (!supabaseClient) {
     assignments[selectedRoad.id].status = "completed";
     assignments[selectedRoad.id].completed_at = new Date().toISOString();
     localStorage.setItem("juletrae-demo", JSON.stringify(assignments));
   } else {
     const position = await getPosition();
-    const { error } = await supabase
+    const { error } = await supabaseClient
       .from("road_assignments")
       .update({
         status: "completed",
@@ -229,11 +229,11 @@ completeButton.addEventListener("click", async () => {
 
 releaseButton.addEventListener("click", async () => {
   if (!selectedRoad) return;
-  if (!supabase) {
+  if (!supabaseClient) {
     delete assignments[selectedRoad.id];
     localStorage.setItem("juletrae-demo", JSON.stringify(assignments));
   } else {
-    const { error } = await supabase.rpc("release_road", {
+    const { error } = await supabaseClient.rpc("release_road", {
       p_road_id: selectedRoad.id,
       p_worker_id: workerId,
     });
@@ -259,8 +259,8 @@ let gpsWatch = null;
 function startGps() {
   if (!navigator.geolocation || gpsWatch !== null) return;
   gpsWatch = navigator.geolocation.watchPosition(async (position) => {
-    if (!supabase) return;
-    await supabase
+    if (!supabaseClient) return;
+    await supabaseClient
       .from("road_assignments")
       .update({
         last_lat: position.coords.latitude,
@@ -331,7 +331,7 @@ townFilter.addEventListener("change", renderRoads);
 statusFilter.addEventListener("change", renderRoads);
 
 initTowns();
-if (supabase || (!config.supabaseUrl || !config.supabaseAnonKey)) {
+if (supabaseClient || (!config.supabaseUrl || !config.supabaseAnonKey)) {
   loadAssignments().then(renderRoads).catch((error) => {
     document.querySelector("#road-list").textContent =
       "Kunne ikke indlæse ruter: " + error.message;
