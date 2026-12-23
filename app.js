@@ -8,10 +8,20 @@ const roads = window.ROADS.map((road) => ({
 }));
 
 const config = window.APP_CONFIG || {};
-const supabase =
-  config.supabaseUrl && config.supabaseAnonKey
-    ? window.supabase.createClient(config.supabaseUrl, config.supabaseAnonKey)
-    : null;
+let supabase = null;
+if (config.supabaseUrl && config.supabaseAnonKey) {
+  if (!window.supabase || !window.supabase.createClient) {
+    document.querySelector("#road-list").textContent =
+      "Kan ikke indlæse databasebiblioteket. Kontroller internetforbindelsen og genindlæs siden.";
+  } else {
+    try {
+      supabase = window.supabase.createClient(config.supabaseUrl, config.supabaseAnonKey);
+    } catch (error) {
+      document.querySelector("#road-list").textContent =
+        "Kunne ikke forbinde til rutedatabasen: " + error.message;
+    }
+  }
+}
 
 const workerNameInput = document.querySelector("#worker-name");
 const trailerCapacity = document.querySelector("#trailer-capacity");
@@ -321,7 +331,12 @@ townFilter.addEventListener("change", renderRoads);
 statusFilter.addEventListener("change", renderRoads);
 
 initTowns();
-loadAssignments().then(renderRoads);
+if (supabase || (!config.supabaseUrl || !config.supabaseAnonKey)) {
+  loadAssignments().then(renderRoads).catch((error) => {
+    document.querySelector("#road-list").textContent =
+      "Kunne ikke indlæse ruter: " + error.message;
+  });
+}
 
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker.register("./sw.js").catch(() => {});
