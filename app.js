@@ -513,6 +513,22 @@ async function locateRoadCoordinates(road) {
   if (roadCoordinateCache[road.id]) {
     return roadCoordinateCache[road.id];
   }
+  const townCenters = {
+    Herslev: [55.497, 9.575],
+    Taulov: [55.543, 9.615],
+    Skærbæk: [55.560, 9.614],
+  };
+  const townFallback =
+    townCenters[road.town] ||
+    townCenters.Taulov;
+  const jitterIndex = road.id % 12;
+  const ring = Math.floor(jitterIndex / 4);
+  const angle = (jitterIndex % 4) * (Math.PI / 2);
+  const distance = 0.004 + ring * 0.003;
+  const fallback = [
+    townFallback[0] + Math.sin(angle) * distance,
+    townFallback[1] + Math.cos(angle) * distance,
+  ];
   try {
     const query = encodeURIComponent(`${road.name}, ${road.town}, Denmark`);
     const response = await fetch(
@@ -521,7 +537,7 @@ async function locateRoadCoordinates(road) {
     );
     if (!response.ok) return null;
     const results = await response.json();
-    if (!results.length) return null;
+    if (!results.length) return fallback;
     const coordinates = [Number(results[0].lat), Number(results[0].lon)];
     roadCoordinateCache[road.id] = coordinates;
     localStorage.setItem(
@@ -530,7 +546,7 @@ async function locateRoadCoordinates(road) {
     );
     return coordinates;
   } catch (_) {
-    return null;
+    return fallback;
   }
 }
 
