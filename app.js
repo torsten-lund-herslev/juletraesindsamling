@@ -30,7 +30,6 @@ async function supabaseRequest(path, options = {}) {
 }
 
 const workerNameInput = document.querySelector("#worker-name");
-const trailerCapacity = document.querySelector("#trailer-capacity");
 const townFilter = document.querySelector("#town-filter");
 const statusFilter = document.querySelector("#status-filter");
 const roadList = document.querySelector("#road-list");
@@ -48,11 +47,6 @@ workerNameInput.value = localStorage.getItem("juletrae-worker-name") || "";
 workerNameInput.addEventListener("change", () => {
   localStorage.setItem("juletrae-worker-name", workerNameInput.value.trim());
 });
-trailerCapacity.value = localStorage.getItem("juletrae-trailer-capacity") || "0";
-trailerCapacity.addEventListener("change", () => {
-  localStorage.setItem("juletrae-trailer-capacity", trailerCapacity.value);
-});
-
 let assignments = {};
 let selectedRoad = null;
 
@@ -161,6 +155,7 @@ async function claimRoad(road) {
   }
   selectedRoad = road;
   renderRoads();
+  renderPublicMap();
   openRoad(road);
   startGps();
 }
@@ -174,17 +169,6 @@ function openRoad(road) {
     ticketText += `\nArbejdes på af: ${assignment.worker_name}`;
   } else if (assignment?.status === "completed") {
     ticketText += `\nAfsluttet af: ${assignment.worker_name}`;
-  }
-  if (Number(trailerCapacity.value) > 0) {
-    const nearby = roads.find((candidate) =>
-      candidate.id !== road.id &&
-      candidate.town === road.town &&
-      candidate.route === road.route &&
-      statusFor(candidate) === "available"
-    );
-    if (nearby) {
-      ticketText += `\nForslag i nærheden: ${nearby.name} (${nearby.tickets} sedler)`;
-    }
   }
   document.querySelector("#dialog-tickets").textContent = ticketText;
   const state = statusFor(road);
@@ -245,6 +229,7 @@ completeButton.addEventListener("click", async () => {
   }
   await loadAssignments();
   renderRoads();
+  renderPublicMap();
   dialog.close();
 });
 
@@ -268,6 +253,7 @@ releaseButton.addEventListener("click", async () => {
   }
   await loadAssignments();
   renderRoads();
+  renderPublicMap();
   dialog.close();
 });
 
@@ -326,6 +312,7 @@ document.querySelector("#close-admin").addEventListener("click", () => {
   document.querySelector("#admin-section").hidden = true;
   document.querySelector("#worker-section").hidden = false;
   document.querySelector("#selection-section").hidden = false;
+  renderPublicMap();
 });
 
 document.querySelector("#reset-roads").addEventListener("click", async () => {
@@ -348,6 +335,7 @@ document.querySelector("#reset-roads").addEventListener("click", async () => {
   }
   renderRoads();
   renderAdminMap();
+  renderPublicMap();
   renderAdminRoadList();
   document.querySelector("#admin-status").textContent =
     "Alle ruter er nulstillet.";
@@ -355,6 +343,9 @@ document.querySelector("#reset-roads").addEventListener("click", async () => {
 
 let adminMap = null;
 let adminMapMarkers = null;
+
+let publicMap = null;
+let publicMapMarkers = null;
 
 async function setAdminRoadStatus(road, status) {
   let workerName = "Administrator";
@@ -407,6 +398,7 @@ async function setAdminRoadStatus(road, status) {
   renderRoads();
   renderAdminRoadList();
   renderAdminMap();
+  renderPublicMap();
 }
 
 function renderAdminRoadList() {
@@ -491,7 +483,7 @@ function renderAdminMap() {
         fillOpacity: 0.95,
       }).addTo(adminMapMarkers).bindPopup(popup);
     } else {
-      locateRoadForAdminMap(road).then((coordinates) => {
+      locateRoadCoordinates(road).then((coordinates) => {
         if (!coordinates) return;
         const current = assignments[road.id];
         if (!current) return;
@@ -517,7 +509,7 @@ const roadCoordinateCache = JSON.parse(
   localStorage.getItem("juletrae-road-coordinates") || "{}"
 );
 
-async function locateRoadForAdminMap(road) {
+async function locateRoadCoordinates(road) {
   if (roadCoordinateCache[road.id]) {
     return roadCoordinateCache[road.id];
   }
@@ -542,6 +534,58 @@ async function locateRoadForAdminMap(road) {
   }
 }
 
+function renderPublicMap() {
+  if (!window.L) return;
+  const mapElement = document.querySelector("#public-map");
+  if (!publicMap) {
+    publicMap = window.L.map(mapElement).setView([55.47, 9.57], 11);
+    window.L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      attribution: "&copy; OpenStreetMap-bidragsydere",
+    }).addTo(publicMap);
+    publicMapMarkers = window.L.layerGroup().addTo(publicMap);
+  } else {
+    publicMapMarkers.clearLayers();
+  }
+
+  const town = townFilter.value;
+  const status = statusFilter.value;
+
+  roads.forEach((road) => {
+    if (town !== "all" && road.town !== town) return;
+    const roadStatus = statusFor(road);
+    if (status === "available" && roadStatus !== "available") return;
+    if (status === "mine" && roadStatus !== "mine") return;
+
+    const assignment = assignments[road.id];
+    const color =
+      roadStatus === "completed" ? "#16a34a" :
+      roadStatus === "mine" || roadStatus === "claimed" ? "#f97316" :
+      "#dc2626";
+    const statusLabel =
+      roadStatus === "completed" ? "Afsluttet" :
+      roadStatus === "mine" ? "I gang - din rute" :
+      roadStatus === "claimed" ? `I gang - ${assignment.worker_name}` :
+      "Ledig";
+
+    locateRoadCoordinates(road).then((coordinates) => {
+      if (!coordinates) return;
+      if (!publicMapMarkers) return;
+
+      const marker = window.L.circleMarker(coordinates, {
+        radius: 9,
+        color: "#ffffff",
+        weight: 2,
+        fillColor: color,
+        fillOpacity: 0.95,
+      }).addTo(publicMapMarkers);
+
+      marker.bindPopup(`${road.name}<br>${road.town}<br>${statusLabel}`);
+      marker.on("click", () => openRoad(road));
+    });
+  });
+  setTimeout(() => publicMap.invalidateSize(), 0);
+}
+
 function initTowns() {
   [...new Set(roads.map((road) => road.town))]
     .sort((a, b) => a.localeCompare(b, "da"))
@@ -559,7 +603,9 @@ function initTowns() {
 }
 
 townFilter.addEventListener("change", renderRoads);
+townFilter.addEventListener("change", renderPublicMap);
 statusFilter.addEventListener("change", renderRoads);
+statusFilter.addEventListener("change", renderPublicMap);
 document.querySelector("#admin-town-filter").addEventListener("change", renderAdminRoadList);
 document.querySelector("#admin-status-filter").addEventListener("change", renderAdminRoadList);
 
@@ -569,11 +615,14 @@ if (supabaseConfigured || (!config.supabaseUrl || !config.supabaseAnonKey)) {
     document.querySelector("#road-list").textContent =
       "Kunne ikke indlæse ruter: " + error.message;
   });
+  loadAssignments().then(renderPublicMap);
 }
+renderPublicMap();
 
 setInterval(async () => {
   await loadAssignments();
   renderRoads();
+  renderPublicMap();
   if (!document.querySelector("#admin-section").hidden) {
     renderAdminMap();
     renderAdminRoadList();

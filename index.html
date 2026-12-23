@@ -6,7 +6,7 @@
     <meta name="theme-color" content="#166534" />
     <title>Juletræsturen</title>
     <link rel="manifest" href="manifest.webmanifest" />
-    <link rel="stylesheet" href="styles.css?v=3319cff" />
+    <link rel="stylesheet" href="styles.css?v=7159f98" />
   </head>
   <body>
     <header>
@@ -18,16 +18,18 @@
       <section id="worker-section" class="card">
         <label for="worker-name">Dit navn</label>
         <input id="worker-name" maxlength="60" autocomplete="name" />
-        <label for="trailer-capacity">Ledig plads på traileren</label>
-        <select id="trailer-capacity">
-          <option value="0">Ingen plads</option>
-          <option value="10">Ca. 10 træer</option>
-          <option value="25">Ca. 25 træer</option>
-          <option value="50">Ca. 50 træer eller mere</option>
-        </select>
       </section>
 
       <section id="selection-section">
+        <section id="public-map-section" class="card">
+          <h2>Rutekort</h2>
+          <div class="map-legend" aria-label="Kortforklaring">
+            <span><i class="legend-available"></i>Ledig</span>
+            <span><i class="legend-active"></i>I gang</span>
+            <span><i class="legend-completed"></i>Afsluttet</span>
+          </div>
+          <div id="public-map"></div>
+        </section>
         <div class="toolbar">
           <label for="town-filter">By</label>
           <select id="town-filter">
@@ -96,8 +98,8 @@
       integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
       crossorigin=""
     ></script>
-    <script src="config.js?v=3319cff"></script>
-    <script src="roads.js?v=3319cff"></script>
-    <script src="app.js?v=3319cff"></script>
+    <script src="config.js?v=7159f98"></script>
+    <script src="roads.js?v=7159f98"></script>
+    <script src="app.js?v=7159f98"></script>
   </body>
 </html>
