@@ -12,6 +12,10 @@ create table if not exists public.road_assignments (
 
 alter table public.road_assignments enable row level security;
 
+drop policy if exists "Public read assignments" on public.road_assignments;
+drop policy if exists "Public insert assignments" on public.road_assignments;
+drop policy if exists "Public update assignments" on public.road_assignments;
+
 create policy "Public read assignments"
 on public.road_assignments for select
 to anon, authenticated
@@ -47,7 +51,7 @@ begin
 
   if result is null or result.worker_id <> p_worker_id then
     raise exception 'Ruten er allerede valgt';
-  end;
+  end if;
   return result;
 end;
 $$;
