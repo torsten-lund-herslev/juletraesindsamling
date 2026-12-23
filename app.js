@@ -229,7 +229,10 @@ function openRoad(road) {
 
 directionsButton.addEventListener("click", () => {
   if (!selectedRoad) return;
-  const query = encodeURIComponent(`${selectedRoad.name}, ${selectedRoad.town}, Danmark`);
+  const coordinates = roadCoordinates(selectedRoad);
+  const query = coordinates
+    ? coordinates.join(",")
+    : encodeURIComponent(`${selectedRoad.name}, ${selectedRoad.town}, Danmark`);
   window.open(`https://www.google.com/maps/dir/?api=1&destination=${query}&travelmode=driving`, "_blank");
 });
 
@@ -475,10 +478,7 @@ function renderAdminMap() {
   if (!window.L) return;
   const mapElement = document.querySelector("#map");
   if (!adminMap) {
-    adminMap = window.L.map(mapElement).setView([55.47, 9.57], 11);
-    window.L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-      attribution: "&copy; OpenStreetMap-bidragsydere",
-    }).addTo(adminMap);
+    adminMap = createMap(mapElement);
     adminMapMarkers = window.L.layerGroup().addTo(adminMap);
   } else {
     adminMapMarkers.clearLayers();
@@ -509,81 +509,52 @@ function renderAdminMap() {
         fillOpacity: 0.95,
       }).addTo(adminMapMarkers).bindPopup(popup);
     } else {
-      locateRoadCoordinates(road).then((coordinates) => {
-        if (!coordinates) return;
-        const current = assignments[road.id];
-        if (!current) return;
-        const currentStatus = current.status === "completed" ? "Afsluttet" : "I gang";
-        const currentColor = current.status === "completed" ? "#16a34a" : "#f97316";
-        window.L.circleMarker(coordinates, {
-          radius: 9,
-          color: "#ffffff",
-          weight: 2,
-          fillColor: currentColor,
-          fillOpacity: 0.95,
-        }).addTo(adminMapMarkers).bindPopup(
-          `${escapeHtml(road.name)}<br>${escapeHtml(current.worker_name)}<br>${currentStatus}`
-        );
-      });
+      const coordinates = roadCoordinates(road);
+      if (!coordinates) return;
+      window.L.circleMarker(coordinates, {
+        radius: 9,
+        color: "#ffffff",
+        weight: 2,
+        fillColor: color,
+        fillOpacity: 0.95,
+      }).addTo(adminMapMarkers).bindPopup(popup);
     }
   });
   document.querySelector("#admin-status").textContent =
     `${Object.keys(assignments).length} aktive eller afsluttede ruter`;
 }
 
-const roadCoordinateCache = JSON.parse(
-  localStorage.getItem("juletrae-road-coordinates") || "{}"
-);
+// Coordinates are stored in roads.js (a point on each road, from
+// OpenStreetMap). Older versions geocoded in the browser and cached the
+// results here; those were often wrong, so drop them.
+localStorage.removeItem("juletrae-road-coordinates");
 
-async function locateRoadCoordinates(road) {
-  if (roadCoordinateCache[road.id]) {
-    return roadCoordinateCache[road.id];
+function roadCoordinates(road) {
+  return road.lat != null && road.lng != null ? [road.lat, road.lng] : null;
+}
+
+const roadBounds = roads
+  .map(roadCoordinates)
+  .filter(Boolean);
+
+function createMap(element) {
+  const map = window.L.map(element);
+  if (roadBounds.length) {
+    map.fitBounds(roadBounds, { padding: [20, 20] });
+  } else {
+    map.setView([55.54, 9.61], 12);
   }
-  const townCenters = {
-    Herslev: [55.497, 9.575],
-    Taulov: [55.543, 9.615],
-    Skærbæk: [55.560, 9.614],
-  };
-  const townFallback =
-    townCenters[road.town] ||
-    townCenters.Taulov;
-  const jitterIndex = road.id % 12;
-  const ring = Math.floor(jitterIndex / 4);
-  const angle = (jitterIndex % 4) * (Math.PI / 2);
-  const distance = 0.004 + ring * 0.003;
-  const fallback = [
-    townFallback[0] + Math.sin(angle) * distance,
-    townFallback[1] + Math.cos(angle) * distance,
-  ];
-  try {
-    const query = encodeURIComponent(`${road.name}, ${road.town}, Denmark`);
-    const response = await fetch(
-      `https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=dk&q=${query}`,
-      { headers: { Accept: "application/json" } }
-    );
-    if (!response.ok) return null;
-    const results = await response.json();
-    if (!results.length) return fallback;
-    const coordinates = [Number(results[0].lat), Number(results[0].lon)];
-    roadCoordinateCache[road.id] = coordinates;
-    localStorage.setItem(
-      "juletrae-road-coordinates",
-      JSON.stringify(roadCoordinateCache)
-    );
-    return coordinates;
-  } catch (_) {
-    return fallback;
-  }
+  window.L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    attribution: "&copy; OpenStreetMap-bidragsydere",
+  }).addTo(map);
+  return map;
 }
 
 function renderPublicMap() {
   if (!window.L) return;
   const mapElement = document.querySelector("#public-map");
   if (!publicMap) {
-    publicMap = window.L.map(mapElement).setView([55.47, 9.57], 11);
-    window.L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-      attribution: "&copy; OpenStreetMap-bidragsydere",
-    }).addTo(publicMap);
+    publicMap = createMap(mapElement);
     publicMapMarkers = window.L.layerGroup().addTo(publicMap);
   } else {
     publicMapMarkers.clearLayers();
@@ -609,23 +580,21 @@ function renderPublicMap() {
       roadStatus === "claimed" ? `I gang - ${assignment.worker_name}` :
       "Ledig";
 
-    locateRoadCoordinates(road).then((coordinates) => {
-      if (!coordinates) return;
-      if (!publicMapMarkers) return;
+    const coordinates = roadCoordinates(road);
+    if (!coordinates) return;
 
-      const marker = window.L.circleMarker(coordinates, {
-        radius: 9,
-        color: "#ffffff",
-        weight: 2,
-        fillColor: color,
-        fillOpacity: 0.95,
-      }).addTo(publicMapMarkers);
+    const marker = window.L.circleMarker(coordinates, {
+      radius: 9,
+      color: "#ffffff",
+      weight: 2,
+      fillColor: color,
+      fillOpacity: 0.95,
+    }).addTo(publicMapMarkers);
 
-      marker.bindPopup(
-        `${escapeHtml(road.name)}<br>${escapeHtml(road.town)}<br>${escapeHtml(statusLabel)}`
-      );
-      marker.on("click", () => openRoad(road));
-    });
+    marker.bindPopup(
+      `${escapeHtml(road.name)}<br>${escapeHtml(road.town)}<br>${escapeHtml(statusLabel)}`
+    );
+    marker.on("click", () => openRoad(road));
   });
   setTimeout(() => publicMap.invalidateSize(), 0);
 }

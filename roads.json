@@ -5,8 +5,8 @@
     "tickets": 24,
     "town": "Taulov",
     "route": "A",
-    "lat": null,
-    "lng": null
+    "lat": 55.534025,
+    "lng": 9.59639
   },
   {
     "id": 1,
@@ -14,8 +14,8 @@
     "tickets": 52,
     "town": "Taulov",
     "route": "A",
-    "lat": null,
-    "lng": null
+    "lat": 55.535895,
+    "lng": 9.601481
   },
   {
     "id": 2,
@@ -23,8 +23,8 @@
     "tickets": 45,
     "town": "Taulov",
     "route": "A",
-    "lat": null,
-    "lng": null
+    "lat": 55.535363,
+    "lng": 9.597867
   },
   {
     "id": 3,
@@ -32,8 +32,8 @@
     "tickets": 11,
     "town": "Taulov",
     "route": "A",
-    "lat": null,
-    "lng": null
+    "lat": 55.533655,
+    "lng": 9.593673
   },
   {
     "id": 4,
@@ -41,8 +41,8 @@
     "tickets": 11,
     "town": "Taulov",
     "route": "A",
-    "lat": null,
-    "lng": null
+    "lat": 55.535335,
+    "lng": 9.594409
   },
   {
     "id": 5,
@@ -50,8 +50,8 @@
     "tickets": 11,
     "town": "Taulov",
     "route": "A",
-    "lat": null,
-    "lng": null
+    "lat": 55.534525,
+    "lng": 9.595188
   },
   {
     "id": 6,
@@ -59,8 +59,8 @@
     "tickets": 7,
     "town": "Taulov",
     "route": "A",
-    "lat": null,
-    "lng": null
+    "lat": 55.534021,
+    "lng": 9.592391
   },
   {
     "id": 7,
@@ -68,8 +68,8 @@
     "tickets": 7,
     "town": "Taulov",
     "route": "B",
-    "lat": null,
-    "lng": null
+    "lat": 55.534135,
+    "lng": 9.602383
   },
   {
     "id": 8,
@@ -77,8 +77,8 @@
     "tickets": 37,
     "town": "Taulov",
     "route": "B",
-    "lat": null,
-    "lng": null
+    "lat": 55.540071,
+    "lng": 9.610597
   },
   {
     "id": 9,
@@ -86,8 +86,8 @@
     "tickets": 12,
     "town": "Taulov",
     "route": "B",
-    "lat": null,
-    "lng": null
+    "lat": 55.536597,
+    "lng": 9.607067
   },
   {
     "id": 10,
@@ -95,8 +95,8 @@
     "tickets": 5,
     "town": "Taulov",
     "route": "B",
-    "lat": null,
-    "lng": null
+    "lat": 55.536661,
+    "lng": 9.607092
   },
   {
     "id": 11,
@@ -104,8 +104,8 @@
     "tickets": 15,
     "town": "Taulov",
     "route": "B",
-    "lat": null,
-    "lng": null
+    "lat": 55.537352,
+    "lng": 9.60583
   },
   {
     "id": 12,
@@ -113,8 +113,8 @@
     "tickets": 21,
     "town": "Taulov",
     "route": "B",
-    "lat": null,
-    "lng": null
+    "lat": 55.537692,
+    "lng": 9.60567
   },
   {
     "id": 13,
@@ -122,8 +122,8 @@
     "tickets": 19,
     "town": "Taulov",
     "route": "B",
-    "lat": null,
-    "lng": null
+    "lat": 55.536393,
+    "lng": 9.604196
   },
   {
     "id": 14,
@@ -131,8 +131,8 @@
     "tickets": 9,
     "town": "Taulov",
     "route": "C",
-    "lat": null,
-    "lng": null
+    "lat": 55.534024,
+    "lng": 9.606004
   },
   {
     "id": 15,
@@ -140,8 +140,8 @@
     "tickets": 5,
     "town": "Taulov",
     "route": "C",
-    "lat": null,
-    "lng": null
+    "lat": 55.534132,
+    "lng": 9.605442
   },
   {
     "id": 16,
@@ -149,8 +149,8 @@
     "tickets": 7,
     "town": "Taulov",
     "route": "C",
-    "lat": null,
-    "lng": null
+    "lat": 55.533555,
+    "lng": 9.605301
   },
   {
     "id": 17,
@@ -158,8 +158,8 @@
     "tickets": 4,
     "town": "Taulov",
     "route": "C",
-    "lat": null,
-    "lng": null
+    "lat": 55.534034,
+    "lng": 9.606057
   },
   {
     "id": 18,
@@ -167,8 +167,8 @@
     "tickets": 13,
     "town": "Taulov",
     "route": "C",
-    "lat": null,
-    "lng": null
+    "lat": 55.534507,
+    "lng": 9.607944
   },
   {
     "id": 19,
@@ -176,8 +176,8 @@
     "tickets": 15,
     "town": "Taulov",
     "route": "C",
-    "lat": null,
-    "lng": null
+    "lat": 55.534082,
+    "lng": 9.609156
   },
   {
     "id": 20,
@@ -185,8 +185,8 @@
     "tickets": 50,
     "town": "Taulov",
     "route": "D",
-    "lat": null,
-    "lng": null
+    "lat": 55.536991,
+    "lng": 9.624189
   },
   {
     "id": 21,
@@ -194,8 +194,8 @@
     "tickets": 4,
     "town": "Taulov",
     "route": "D",
-    "lat": null,
-    "lng": null
+    "lat": 55.53444,
+    "lng": 9.610433
   },
   {
     "id": 22,
@@ -203,8 +203,8 @@
     "tickets": 8,
     "town": "Taulov",
     "route": "D",
-    "lat": null,
-    "lng": null
+    "lat": 55.534266,
+    "lng": 9.611213
   },
   {
     "id": 23,
@@ -212,8 +212,8 @@
     "tickets": 18,
     "town": "Taulov",
     "route": "D",
-    "lat": null,
-    "lng": null
+    "lat": 55.533472,
+    "lng": 9.612341
   },
   {
     "id": 24,
@@ -221,8 +221,8 @@
     "tickets": 7,
     "town": "Taulov",
     "route": "D",
-    "lat": null,
-    "lng": null
+    "lat": 55.534265,
+    "lng": 9.612813
   },
   {
     "id": 25,
@@ -230,8 +230,8 @@
     "tickets": 6,
     "town": "Taulov",
     "route": "D",
-    "lat": null,
-    "lng": null
+    "lat": 55.534633,
+    "lng": 9.612344
   },
   {
     "id": 26,
@@ -239,8 +239,8 @@
     "tickets": 3,
     "town": "Taulov",
     "route": "D",
-    "lat": null,
-    "lng": null
+    "lat": 55.534848,
+    "lng": 9.612823
   },
   {
     "id": 27,
@@ -248,8 +248,8 @@
     "tickets": 3,
     "town": "Taulov",
     "route": "D",
-    "lat": null,
-    "lng": null
+    "lat": 55.535137,
+    "lng": 9.614295
   },
   {
     "id": 28,
@@ -257,8 +257,8 @@
     "tickets": 33,
     "town": "Taulov",
     "route": "E",
-    "lat": null,
-    "lng": null
+    "lat": 55.545116,
+    "lng": 9.609062
   },
   {
     "id": 29,
@@ -266,8 +266,8 @@
     "tickets": 50,
     "town": "Taulov",
     "route": "E",
-    "lat": null,
-    "lng": null
+    "lat": 55.546734,
+    "lng": 9.611464
   },
   {
     "id": 30,
@@ -275,8 +275,8 @@
     "tickets": 15,
     "town": "Taulov",
     "route": "E",
-    "lat": null,
-    "lng": null
+    "lat": 55.554962,
+    "lng": 9.603344
   },
   {
     "id": 31,
@@ -284,8 +284,8 @@
     "tickets": 43,
     "town": "Taulov",
     "route": "F",
-    "lat": null,
-    "lng": null
+    "lat": 55.535199,
+    "lng": 9.628561
   },
   {
     "id": 32,
@@ -293,8 +293,8 @@
     "tickets": 30,
     "town": "Taulov",
     "route": "F",
-    "lat": null,
-    "lng": null
+    "lat": 55.536566,
+    "lng": 9.628958
   },
   {
     "id": 33,
@@ -302,8 +302,8 @@
     "tickets": 43,
     "town": "Taulov",
     "route": "F",
-    "lat": null,
-    "lng": null
+    "lat": 55.533511,
+    "lng": 9.628289
   },
   {
     "id": 34,
@@ -311,8 +311,8 @@
     "tickets": 37,
     "town": "Taulov",
     "route": "F",
-    "lat": null,
-    "lng": null
+    "lat": 55.533333,
+    "lng": 9.631637
   },
   {
     "id": 35,
@@ -320,8 +320,8 @@
     "tickets": 30,
     "town": "Taulov",
     "route": "F",
-    "lat": null,
-    "lng": null
+    "lat": 55.535929,
+    "lng": 9.632795
   },
   {
     "id": 36,
@@ -329,8 +329,8 @@
     "tickets": 37,
     "town": "Taulov",
     "route": "G",
-    "lat": null,
-    "lng": null
+    "lat": 55.533158,
+    "lng": 9.61752
   },
   {
     "id": 37,
@@ -338,8 +338,8 @@
     "tickets": 20,
     "town": "Taulov",
     "route": "G",
-    "lat": null,
-    "lng": null
+    "lat": 55.533737,
+    "lng": 9.617319
   },
   {
     "id": 38,
@@ -347,8 +347,8 @@
     "tickets": 27,
     "town": "Taulov",
     "route": "G",
-    "lat": null,
-    "lng": null
+    "lat": 55.537207,
+    "lng": 9.621848
   },
   {
     "id": 39,
@@ -356,8 +356,8 @@
     "tickets": 45,
     "town": "Taulov",
     "route": "G",
-    "lat": null,
-    "lng": null
+    "lat": 55.537892,
+    "lng": 9.619448
   },
   {
     "id": 40,
@@ -365,8 +365,8 @@
     "tickets": 54,
     "town": "Taulov",
     "route": "G",
-    "lat": null,
-    "lng": null
+    "lat": 55.537732,
+    "lng": 9.616307
   },
   {
     "id": 41,
@@ -374,8 +374,8 @@
     "tickets": 14,
     "town": "Taulov",
     "route": "G",
-    "lat": null,
-    "lng": null
+    "lat": 55.536364,
+    "lng": 9.614012
   },
   {
     "id": 42,
@@ -383,8 +383,8 @@
     "tickets": 20,
     "town": "Taulov",
     "route": "H",
-    "lat": null,
-    "lng": null
+    "lat": 55.535757,
+    "lng": 9.610893
   },
   {
     "id": 43,
@@ -392,8 +392,8 @@
     "tickets": 15,
     "town": "Taulov",
     "route": "H",
-    "lat": null,
-    "lng": null
+    "lat": 55.535077,
+    "lng": 9.607311
   },
   {
     "id": 44,
@@ -401,8 +401,8 @@
     "tickets": 13,
     "town": "Taulov",
     "route": "H",
-    "lat": null,
-    "lng": null
+    "lat": 55.537164,
+    "lng": 9.60965
   },
   {
     "id": 45,
@@ -410,8 +410,8 @@
     "tickets": 24,
     "town": "Taulov",
     "route": "H",
-    "lat": null,
-    "lng": null
+    "lat": 55.536344,
+    "lng": 9.608965
   },
   {
     "id": 46,
@@ -419,8 +419,8 @@
     "tickets": 34,
     "town": "Taulov",
     "route": "I",
-    "lat": null,
-    "lng": null
+    "lat": 55.536938,
+    "lng": 9.610576
   },
   {
     "id": 47,
@@ -428,8 +428,8 @@
     "tickets": 18,
     "town": "Taulov",
     "route": "I",
-    "lat": null,
-    "lng": null
+    "lat": 55.538067,
+    "lng": 9.608562
   },
   {
     "id": 48,
@@ -437,8 +437,8 @@
     "tickets": 47,
     "town": "Taulov",
     "route": "I",
-    "lat": null,
-    "lng": null
+    "lat": 55.538596,
+    "lng": 9.611554
   },
   {
     "id": 49,
@@ -446,8 +446,8 @@
     "tickets": 20,
     "town": "Taulov",
     "route": "J",
-    "lat": null,
-    "lng": null
+    "lat": 55.542971,
+    "lng": 9.611691
   },
   {
     "id": 50,
@@ -455,8 +455,8 @@
     "tickets": 18,
     "town": "Taulov",
     "route": "J",
-    "lat": null,
-    "lng": null
+    "lat": 55.543564,
+    "lng": 9.609045
   },
   {
     "id": 51,
@@ -464,8 +464,8 @@
     "tickets": 16,
     "town": "Taulov",
     "route": "J",
-    "lat": null,
-    "lng": null
+    "lat": 55.543973,
+    "lng": 9.611251
   },
   {
     "id": 52,
@@ -473,8 +473,8 @@
     "tickets": 9,
     "town": "Taulov",
     "route": "J",
-    "lat": null,
-    "lng": null
+    "lat": 55.543526,
+    "lng": 9.612664
   },
   {
     "id": 53,
@@ -482,8 +482,8 @@
     "tickets": 17,
     "town": "Taulov",
     "route": "J",
-    "lat": null,
-    "lng": null
+    "lat": 55.540772,
+    "lng": 9.610749
   },
   {
     "id": 54,
@@ -491,8 +491,8 @@
     "tickets": 11,
     "town": "Taulov",
     "route": "J",
-    "lat": null,
-    "lng": null
+    "lat": 55.543662,
+    "lng": 9.613559
   },
   {
     "id": 55,
@@ -500,8 +500,8 @@
     "tickets": 4,
     "town": "Taulov",
     "route": "J",
-    "lat": null,
-    "lng": null
+    "lat": 55.544933,
+    "lng": 9.611955
   },
   {
     "id": 56,
@@ -509,8 +509,8 @@
     "tickets": 11,
     "town": "Taulov",
     "route": "K",
-    "lat": null,
-    "lng": null
+    "lat": 55.545243,
+    "lng": 9.616101
   },
   {
     "id": 57,
@@ -518,8 +518,8 @@
     "tickets": 17,
     "town": "Taulov",
     "route": "K",
-    "lat": null,
-    "lng": null
+    "lat": 55.545676,
+    "lng": 9.61577
   },
   {
     "id": 58,
@@ -527,8 +527,8 @@
     "tickets": 55,
     "town": "Taulov",
     "route": "K",
-    "lat": null,
-    "lng": null
+    "lat": 55.545803,
+    "lng": 9.617847
   },
   {
     "id": 59,
@@ -536,8 +536,8 @@
     "tickets": 26,
     "town": "Taulov",
     "route": "L",
-    "lat": null,
-    "lng": null
+    "lat": 55.546612,
+    "lng": 9.618646
   },
   {
     "id": 60,
@@ -545,8 +545,8 @@
     "tickets": 60,
     "town": "Taulov",
     "route": "L",
-    "lat": null,
-    "lng": null
+    "lat": 55.546471,
+    "lng": 9.621336
   },
   {
     "id": 61,
@@ -554,8 +554,8 @@
     "tickets": 22,
     "town": "Taulov",
     "route": "L",
-    "lat": null,
-    "lng": null
+    "lat": 55.54869,
+    "lng": 9.620233
   },
   {
     "id": 62,
@@ -563,8 +563,8 @@
     "tickets": 15,
     "town": "Taulov",
     "route": "L",
-    "lat": null,
-    "lng": null
+    "lat": 55.54686,
+    "lng": 9.615315
   },
   {
     "id": 63,
@@ -572,8 +572,8 @@
     "tickets": 60,
     "town": "Taulov",
     "route": "L",
-    "lat": null,
-    "lng": null
+    "lat": 55.548339,
+    "lng": 9.621652
   },
   {
     "id": 64,
@@ -581,8 +581,8 @@
     "tickets": 13,
     "town": "Taulov",
     "route": "M",
-    "lat": null,
-    "lng": null
+    "lat": 55.532521,
+    "lng": 9.603552
   },
   {
     "id": 65,
@@ -590,8 +590,8 @@
     "tickets": 11,
     "town": "Taulov",
     "route": "M",
-    "lat": null,
-    "lng": null
+    "lat": 55.529634,
+    "lng": 9.596739
   },
   {
     "id": 66,
@@ -599,8 +599,8 @@
     "tickets": 17,
     "town": "Taulov",
     "route": "M",
-    "lat": null,
-    "lng": null
+    "lat": 55.539595,
+    "lng": 9.635898
   },
   {
     "id": 67,
@@ -608,8 +608,8 @@
     "tickets": 86,
     "town": "Skærbæk",
     "route": "N",
-    "lat": null,
-    "lng": null
+    "lat": 55.520585,
+    "lng": 9.632955
   },
   {
     "id": 68,
@@ -617,8 +617,8 @@
     "tickets": 18,
     "town": "Skærbæk",
     "route": "N",
-    "lat": null,
-    "lng": null
+    "lat": 55.520736,
+    "lng": 9.629513
   },
   {
     "id": 69,
@@ -626,8 +626,8 @@
     "tickets": 61,
     "town": "Skærbæk",
     "route": "N",
-    "lat": null,
-    "lng": null
+    "lat": 55.522055,
+    "lng": 9.627706
   },
   {
     "id": 70,
@@ -635,8 +635,8 @@
     "tickets": 18,
     "town": "Skærbæk",
     "route": "O",
-    "lat": null,
-    "lng": null
+    "lat": 55.516646,
+    "lng": 9.627963
   },
   {
     "id": 71,
@@ -644,8 +644,8 @@
     "tickets": 10,
     "town": "Skærbæk",
     "route": "O",
-    "lat": null,
-    "lng": null
+    "lat": 55.515981,
+    "lng": 9.628137
   },
   {
     "id": 72,
@@ -653,8 +653,8 @@
     "tickets": 4,
     "town": "Skærbæk",
     "route": "O",
-    "lat": null,
-    "lng": null
+    "lat": 55.514705,
+    "lng": 9.615002
   },
   {
     "id": 73,
@@ -662,8 +662,8 @@
     "tickets": 4,
     "town": "Skærbæk",
     "route": "O",
-    "lat": null,
-    "lng": null
+    "lat": 55.515884,
+    "lng": 9.630014
   },
   {
     "id": 74,
@@ -671,8 +671,8 @@
     "tickets": 20,
     "town": "Skærbæk",
     "route": "O",
-    "lat": null,
-    "lng": null
+    "lat": 55.524402,
+    "lng": 9.62357
   },
   {
     "id": 75,
@@ -680,8 +680,8 @@
     "tickets": 6,
     "town": "Skærbæk",
     "route": "O",
-    "lat": null,
-    "lng": null
+    "lat": 55.514649,
+    "lng": 9.624581
   },
   {
     "id": 76,
@@ -689,8 +689,8 @@
     "tickets": 8,
     "town": "Skærbæk",
     "route": "O",
-    "lat": null,
-    "lng": null
+    "lat": 55.515447,
+    "lng": 9.621302
   },
   {
     "id": 77,
@@ -698,8 +698,8 @@
     "tickets": 11,
     "town": "Skærbæk",
     "route": "O",
-    "lat": null,
-    "lng": null
+    "lat": 55.51513,
+    "lng": 9.619301
   },
   {
     "id": 78,
@@ -707,8 +707,8 @@
     "tickets": 5,
     "town": "Skærbæk",
     "route": "O",
-    "lat": null,
-    "lng": null
+    "lat": 55.513933,
+    "lng": 9.6204
   },
   {
     "id": 79,
@@ -716,8 +716,8 @@
     "tickets": 13,
     "town": "Skærbæk",
     "route": "O",
-    "lat": null,
-    "lng": null
+    "lat": 55.514675,
+    "lng": 9.621503
   },
   {
     "id": 80,
@@ -725,8 +725,8 @@
     "tickets": 10,
     "town": "Skærbæk",
     "route": "O",
-    "lat": null,
-    "lng": null
+    "lat": 55.513819,
+    "lng": 9.619226
   },
   {
     "id": 81,
@@ -734,8 +734,8 @@
     "tickets": 13,
     "town": "Skærbæk",
     "route": "O",
-    "lat": null,
-    "lng": null
+    "lat": 55.513669,
+    "lng": 9.621058
   },
   {
     "id": 82,
@@ -743,8 +743,8 @@
     "tickets": 25,
     "town": "Skærbæk",
     "route": "P",
-    "lat": null,
-    "lng": null
+    "lat": 55.515737,
+    "lng": 9.631752
   },
   {
     "id": 83,
@@ -752,8 +752,8 @@
     "tickets": 5,
     "town": "Skærbæk",
     "route": "P",
-    "lat": null,
-    "lng": null
+    "lat": 55.516237,
+    "lng": 9.634234
   },
   {
     "id": 84,
@@ -761,8 +761,8 @@
     "tickets": 10,
     "town": "Skærbæk",
     "route": "P",
-    "lat": null,
-    "lng": null
+    "lat": 55.515603,
+    "lng": 9.633306
   },
   {
     "id": 85,
@@ -770,8 +770,8 @@
     "tickets": 8,
     "town": "Skærbæk",
     "route": "P",
-    "lat": null,
-    "lng": null
+    "lat": 55.515164,
+    "lng": 9.633912
   },
   {
     "id": 86,
@@ -779,8 +779,8 @@
     "tickets": 25,
     "town": "Skærbæk",
     "route": "P",
-    "lat": null,
-    "lng": null
+    "lat": 55.516538,
+    "lng": 9.633362
   },
   {
     "id": 87,
@@ -788,8 +788,8 @@
     "tickets": 21,
     "town": "Skærbæk",
     "route": "P",
-    "lat": null,
-    "lng": null
+    "lat": 55.517339,
+    "lng": 9.635276
   },
   {
     "id": 88,
@@ -797,8 +797,8 @@
     "tickets": 23,
     "town": "Skærbæk",
     "route": "P",
-    "lat": null,
-    "lng": null
+    "lat": 55.516109,
+    "lng": 9.637285
   },
   {
     "id": 89,
@@ -806,8 +806,8 @@
     "tickets": 15,
     "town": "Skærbæk",
     "route": "P",
-    "lat": null,
-    "lng": null
+    "lat": 55.515818,
+    "lng": 9.638699
   },
   {
     "id": 90,
@@ -815,8 +815,8 @@
     "tickets": 20,
     "town": "Skærbæk",
     "route": "P",
-    "lat": null,
-    "lng": null
+    "lat": 55.517127,
+    "lng": 9.636472
   },
   {
     "id": 91,
@@ -824,8 +824,8 @@
     "tickets": 40,
     "town": "Skærbæk",
     "route": "P",
-    "lat": null,
-    "lng": null
+    "lat": 55.523054,
+    "lng": 9.641529
   },
   {
     "id": 92,
@@ -833,8 +833,8 @@
     "tickets": 50,
     "town": "Skærbæk",
     "route": "P",
-    "lat": null,
-    "lng": null
+    "lat": 55.522401,
+    "lng": 9.63908
   },
   {
     "id": 93,
@@ -842,8 +842,8 @@
     "tickets": 42,
     "town": "Skærbæk",
     "route": "P",
-    "lat": null,
-    "lng": null
+    "lat": 55.524114,
+    "lng": 9.638586
   },
   {
     "id": 94,
@@ -851,8 +851,8 @@
     "tickets": 19,
     "town": "Skærbæk",
     "route": "Q",
-    "lat": null,
-    "lng": null
+    "lat": 55.521473,
+    "lng": 9.641493
   },
   {
     "id": 95,
@@ -860,8 +860,8 @@
     "tickets": 15,
     "town": "Skærbæk",
     "route": "Q",
-    "lat": null,
-    "lng": null
+    "lat": 55.522032,
+    "lng": 9.641729
   },
   {
     "id": 96,
@@ -869,8 +869,8 @@
     "tickets": 19,
     "town": "Skærbæk",
     "route": "Q",
-    "lat": null,
-    "lng": null
+    "lat": 55.522272,
+    "lng": 9.64271
   },
   {
     "id": 97,
@@ -878,8 +878,8 @@
     "tickets": 18,
     "town": "Skærbæk",
     "route": "Q",
-    "lat": null,
-    "lng": null
+    "lat": 55.520278,
+    "lng": 9.644293
   },
   {
     "id": 98,
@@ -887,8 +887,8 @@
     "tickets": 7,
     "town": "Skærbæk",
     "route": "Q",
-    "lat": null,
-    "lng": null
+    "lat": 55.519452,
+    "lng": 9.644676
   },
   {
     "id": 99,
@@ -896,8 +896,8 @@
     "tickets": 50,
     "town": "Skærbæk",
     "route": "R",
-    "lat": null,
-    "lng": null
+    "lat": 55.5185,
+    "lng": 9.630954
   },
   {
     "id": 100,
@@ -905,8 +905,8 @@
     "tickets": 19,
     "town": "Skærbæk",
     "route": "R",
-    "lat": null,
-    "lng": null
+    "lat": 55.515062,
+    "lng": 9.629457
   },
   {
     "id": 101,
@@ -914,8 +914,8 @@
     "tickets": 6,
     "town": "Skærbæk",
     "route": "R",
-    "lat": null,
-    "lng": null
+    "lat": 55.515884,
+    "lng": 9.630014
   },
   {
     "id": 102,
@@ -923,8 +923,8 @@
     "tickets": 96,
     "town": "Skærbæk",
     "route": "R",
-    "lat": null,
-    "lng": null
+    "lat": 55.518764,
+    "lng": 9.629244
   },
   {
     "id": 103,
@@ -932,8 +932,8 @@
     "tickets": 36,
     "town": "Skærbæk",
     "route": "S",
-    "lat": null,
-    "lng": null
+    "lat": 55.51378,
+    "lng": 9.627462
   },
   {
     "id": 104,
@@ -941,8 +941,8 @@
     "tickets": 6,
     "town": "Skærbæk",
     "route": "S",
-    "lat": null,
-    "lng": null
+    "lat": 55.512911,
+    "lng": 9.632799
   },
   {
     "id": 105,
@@ -950,8 +950,8 @@
     "tickets": 22,
     "town": "Skærbæk",
     "route": "S",
-    "lat": null,
-    "lng": null
+    "lat": 55.51453,
+    "lng": 9.627452
   },
   {
     "id": 106,
@@ -959,8 +959,8 @@
     "tickets": 30,
     "town": "Skærbæk",
     "route": "S",
-    "lat": null,
-    "lng": null
+    "lat": 55.514507,
+    "lng": 9.633707
   },
   {
     "id": 107,
@@ -968,8 +968,8 @@
     "tickets": 4,
     "town": "Skærbæk",
     "route": "S",
-    "lat": null,
-    "lng": null
+    "lat": 55.513973,
+    "lng": 9.630768
   },
   {
     "id": 108,
@@ -977,8 +977,8 @@
     "tickets": 5,
     "town": "Skærbæk",
     "route": "S",
-    "lat": null,
-    "lng": null
+    "lat": 55.513954,
+    "lng": 9.631581
   },
   {
     "id": 109,
@@ -986,8 +986,8 @@
     "tickets": 7,
     "town": "Skærbæk",
     "route": "S",
-    "lat": null,
-    "lng": null
+    "lat": 55.512911,
+    "lng": 9.632799
   },
   {
     "id": 110,
@@ -995,8 +995,8 @@
     "tickets": 14,
     "town": "Skærbæk",
     "route": "S",
-    "lat": null,
-    "lng": null
+    "lat": 55.513319,
+    "lng": 9.632983
   },
   {
     "id": 111,
@@ -1004,8 +1004,8 @@
     "tickets": 18,
     "town": "Skærbæk",
     "route": "T",
-    "lat": null,
-    "lng": null
+    "lat": 55.514096,
+    "lng": 9.636336
   },
   {
     "id": 112,
@@ -1013,8 +1013,8 @@
     "tickets": 6,
     "town": "Skærbæk",
     "route": "T",
-    "lat": null,
-    "lng": null
+    "lat": 55.514355,
+    "lng": 9.635854
   },
   {
     "id": 113,
@@ -1022,8 +1022,8 @@
     "tickets": 6,
     "town": "Skærbæk",
     "route": "T",
-    "lat": null,
-    "lng": null
+    "lat": 55.514183,
+    "lng": 9.634956
   },
   {
     "id": 114,
@@ -1031,8 +1031,8 @@
     "tickets": 26,
     "town": "Skærbæk",
     "route": "T",
-    "lat": null,
-    "lng": null
+    "lat": 55.513643,
+    "lng": 9.638187
   },
   {
     "id": 115,
@@ -1040,8 +1040,8 @@
     "tickets": 21,
     "town": "Skærbæk",
     "route": "T",
-    "lat": null,
-    "lng": null
+    "lat": 55.5144,
+    "lng": 9.64337
   },
   {
     "id": 116,
@@ -1049,8 +1049,8 @@
     "tickets": 25,
     "town": "Skærbæk",
     "route": "T",
-    "lat": null,
-    "lng": null
+    "lat": 55.515129,
+    "lng": 9.640055
   },
   {
     "id": 117,
@@ -1058,8 +1058,8 @@
     "tickets": 2,
     "town": "Skærbæk",
     "route": "T",
-    "lat": null,
-    "lng": null
+    "lat": 55.511241,
+    "lng": 9.640211
   },
   {
     "id": 118,
@@ -1067,8 +1067,8 @@
     "tickets": 16,
     "town": "Skærbæk",
     "route": "T",
-    "lat": null,
-    "lng": null
+    "lat": 55.512968,
+    "lng": 9.637102
   },
   {
     "id": 119,
@@ -1076,8 +1076,8 @@
     "tickets": 12,
     "town": "Skærbæk",
     "route": "T",
-    "lat": null,
-    "lng": null
+    "lat": 55.513672,
+    "lng": 9.642208
   },
   {
     "id": 120,
@@ -1085,8 +1085,8 @@
     "tickets": 5,
     "town": "Skærbæk",
     "route": "U",
-    "lat": null,
-    "lng": null
+    "lat": 55.518113,
+    "lng": 9.652439
   },
   {
     "id": 121,
@@ -1094,8 +1094,8 @@
     "tickets": 15,
     "town": "Skærbæk",
     "route": "U",
-    "lat": null,
-    "lng": null
+    "lat": 55.517731,
+    "lng": 9.639619
   },
   {
     "id": 122,
@@ -1103,8 +1103,8 @@
     "tickets": 32,
     "town": "Skærbæk",
     "route": "U",
-    "lat": null,
-    "lng": null
+    "lat": 55.517926,
+    "lng": 9.642357
   },
   {
     "id": 123,
@@ -1112,8 +1112,8 @@
     "tickets": 22,
     "town": "Skærbæk",
     "route": "U",
-    "lat": null,
-    "lng": null
+    "lat": 55.519688,
+    "lng": 9.641283
   },
   {
     "id": 124,
@@ -1121,8 +1121,8 @@
     "tickets": 19,
     "town": "Skærbæk",
     "route": "U",
-    "lat": null,
-    "lng": null
+    "lat": 55.518433,
+    "lng": 9.638869
   },
   {
     "id": 125,
@@ -1130,8 +1130,8 @@
     "tickets": 23,
     "town": "Skærbæk",
     "route": "V",
-    "lat": null,
-    "lng": null
+    "lat": 55.520664,
+    "lng": 9.646437
   },
   {
     "id": 126,
@@ -1139,8 +1139,8 @@
     "tickets": 51,
     "town": "Skærbæk",
     "route": "V",
-    "lat": null,
-    "lng": null
+    "lat": 55.5229,
+    "lng": 9.644409
   },
   {
     "id": 127,
@@ -1148,8 +1148,8 @@
     "tickets": 30,
     "town": "Herslev",
     "route": "X",
-    "lat": null,
-    "lng": null
+    "lat": 55.584599,
+    "lng": 9.590536
   },
   {
     "id": 128,
@@ -1157,8 +1157,8 @@
     "tickets": 30,
     "town": "Herslev",
     "route": "X",
-    "lat": null,
-    "lng": null
+    "lat": 55.58362,
+    "lng": 9.590495
   },
   {
     "id": 129,
@@ -1166,8 +1166,8 @@
     "tickets": 14,
     "town": "Herslev",
     "route": "X",
-    "lat": null,
-    "lng": null
+    "lat": 55.582993,
+    "lng": 9.591292
   },
   {
     "id": 130,
@@ -1175,8 +1175,8 @@
     "tickets": 16,
     "town": "Herslev",
     "route": "X",
-    "lat": null,
-    "lng": null
+    "lat": 55.580499,
+    "lng": 9.592054
   },
   {
     "id": 131,
@@ -1184,8 +1184,8 @@
     "tickets": 15,
     "town": "Herslev",
     "route": "X",
-    "lat": null,
-    "lng": null
+    "lat": 55.583009,
+    "lng": 9.593858
   },
   {
     "id": 132,
@@ -1193,8 +1193,8 @@
     "tickets": 17,
     "town": "Herslev",
     "route": "X",
-    "lat": null,
-    "lng": null
+    "lat": 55.581393,
+    "lng": 9.593915
   },
   {
     "id": 133,
@@ -1202,8 +1202,8 @@
     "tickets": 3,
     "town": "Herslev",
     "route": "X",
-    "lat": null,
-    "lng": null
+    "lat": 55.585834,
+    "lng": 9.578454
   },
   {
     "id": 134,
@@ -1211,7 +1211,7 @@
     "tickets": 11,
     "town": "Herslev",
     "route": "X",
-    "lat": null,
-    "lng": null
+    "lat": 55.585352,
+    "lng": 9.586804
   }
 ]
