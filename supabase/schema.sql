@@ -82,3 +82,20 @@ end;
 $$;
 
 grant execute on function public.release_road(integer, text) to anon, authenticated;
+
+create or replace function public.reset_all_roads(p_admin_pin text)
+returns void
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  if p_admin_pin <> 'TakDenBruneKo' then
+    raise exception 'Ugyldig administrator-PIN';
+  end if;
+
+  delete from public.road_assignments;
+end;
+$$;
+
+grant execute on function public.reset_all_roads(text) to anon, authenticated;

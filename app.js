@@ -112,7 +112,7 @@ function renderRoads() {
     const label =
       state === "completed" ? "Afsluttet" :
       state === "mine" ? "Din rute" :
-      state === "claimed" ? "Allerede valgt" :
+      state === "claimed" ? `Arbejdes af ${assignments[road.id].worker_name}` :
       `${road.tickets} sedler`;
     meta.textContent = `${road.town} · Rute ${road.route} · ${label}`;
     name.append(meta);
@@ -169,6 +169,12 @@ function openRoad(road) {
   selectedRoad = road;
   document.querySelector("#dialog-title").textContent = road.name;
   let ticketText = `${road.town} · Rute ${road.route} · ${road.tickets} sedler`;
+  const assignment = assignments[road.id];
+  if (assignment?.status === "claimed") {
+    ticketText += `\nArbejdes på af: ${assignment.worker_name}`;
+  } else if (assignment?.status === "completed") {
+    ticketText += `\nAfsluttet af: ${assignment.worker_name}`;
+  }
   if (Number(trailerCapacity.value) > 0) {
     const nearby = roads.find((candidate) =>
       candidate.id !== road.id &&
@@ -319,6 +325,30 @@ document.querySelector("#close-admin").addEventListener("click", () => {
   document.querySelector("#selection-section").hidden = false;
 });
 
+document.querySelector("#reset-roads").addEventListener("click", async () => {
+  if (!confirm("Nulstil status og frigiv alle ruter?")) return;
+
+  if (!supabaseConfigured) {
+    assignments = {};
+    localStorage.removeItem("juletrae-demo");
+  } else {
+    try {
+      await supabaseRequest("rpc/reset_all_roads", {
+        method: "POST",
+        body: JSON.stringify({ p_admin_pin: config.adminPin }),
+      });
+      await loadAssignments();
+    } catch (error) {
+      alert(error.message);
+      return;
+    }
+  }
+  renderRoads();
+  renderAdminMap();
+  document.querySelector("#admin-status").textContent =
+    "Alle ruter er nulstillet.";
+});
+
 function renderAdminMap() {
   if (!window.L) return;
   const mapElement = document.querySelector("#map");
@@ -363,6 +393,14 @@ if (supabaseConfigured || (!config.supabaseUrl || !config.supabaseAnonKey)) {
       "Kunne ikke indlæse ruter: " + error.message;
   });
 }
+
+setInterval(async () => {
+  await loadAssignments();
+  renderRoads();
+  if (!document.querySelector("#admin-section").hidden) {
+    renderAdminMap();
+  }
+}, 10000);
 
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker.register("./sw.js").catch(() => {});
