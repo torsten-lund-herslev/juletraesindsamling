@@ -15,6 +15,7 @@ alter table public.road_assignments enable row level security;
 drop policy if exists "Public read assignments" on public.road_assignments;
 drop policy if exists "Public insert assignments" on public.road_assignments;
 drop policy if exists "Public update assignments" on public.road_assignments;
+drop policy if exists "Public delete assignments" on public.road_assignments;
 
 create policy "Public read assignments"
 on public.road_assignments for select
@@ -31,6 +32,14 @@ on public.road_assignments for update
 to anon, authenticated
 using (true)
 with check (true);
+
+create policy "Public delete assignments"
+on public.road_assignments for delete
+to anon, authenticated
+using (true);
+
+grant usage on schema public to anon, authenticated;
+grant select, insert, update, delete on table public.road_assignments to anon, authenticated;
 
 create or replace function public.claim_road(p_road_id integer, p_worker_id text, p_worker_name text)
 returns public.road_assignments
