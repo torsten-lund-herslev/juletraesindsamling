@@ -23,6 +23,7 @@ button, input, select {
 }
 button { padding: 8px 12px; cursor: pointer; background: white; }
 header button { border-color: white; color: #166534; }
+.header-buttons { display: flex; gap: 8px; flex-shrink: 0; }
 main { max-width: 760px; margin: 0 auto; padding: 12px; }
 .card { background: white; border-radius: 12px; padding: 12px; box-shadow: 0 2px 10px #0001; }
 #worker-section { display: grid; gap: 6px; margin-bottom: 12px; }
@@ -30,7 +31,8 @@ body.admin-mode #worker-section,
 body.admin-mode #selection-section,
 #worker-section[hidden],
 #selection-section[hidden],
-#admin-section[hidden] {
+#admin-section[hidden],
+#login-section[hidden] {
   display: none !important;
 }
 .toolbar { display: grid; grid-template-columns: auto 1fr auto 1fr; gap: 8px; align-items: center; margin-bottom: 12px; }
@@ -63,7 +65,8 @@ dialog form { display: grid; gap: 8px; }
 }
 .map-legend {
   display: flex;
-  gap: 16px;
+  flex-wrap: wrap;
+  gap: 6px 16px;
   margin: 8px 0;
   font-size: 0.95rem;
 }
@@ -78,6 +81,26 @@ dialog form { display: grid; gap: 8px; }
 .legend-active { background: #f97316; }
 .legend-completed { background: #16a34a; }
 .legend-available { background: #dc2626; }
+.legend-mine { background: #2563eb; }
+#login-form { display: grid; gap: 8px; }
+#login-section h2 { margin-top: 0; }
+.error { color: #b91c1c; margin: 0; min-height: 1.2em; }
+.map-hint { margin: 0; color: #687168; font-size: 0.9rem; }
+#help-dialog { max-height: calc(100vh - 32px); overflow-y: auto; }
+#help-dialog h2 { margin: 0 0 4px; }
+#help-dialog h3 { margin: 12px 0 0; font-size: 1rem; }
+#help-dialog p, #help-dialog ul { margin: 4px 0; line-height: 1.45; }
+#help-dialog ul { padding-left: 20px; }
+.help-legend { list-style: none; padding-left: 0 !important; }
+.help-legend li { display: flex; align-items: center; gap: 8px; }
+.help-legend i {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  border: 2px solid white;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px #7a8178;
+}
 .admin-road-list { display: grid; gap: 8px; margin: 12px 0; max-height: 430px; overflow-y: auto; }
 .admin-road-row {
   display: grid;

@@ -36,6 +36,9 @@ create table if not exists private.admin_settings (
 );
 revoke all on table private.admin_settings from public, anon, authenticated;
 
+-- Shared password every helper types to use the app (see README).
+alter table private.admin_settings add column if not exists user_password text;
+
 create or replace function private.is_admin(p_pin text)
 returns boolean
 language sql
@@ -75,9 +78,46 @@ end;
 $$;
 revoke all on function private.assert_worker(text) from public, anon, authenticated;
 
--- Worker functions -----------------------------------------------------------
+create or replace function private.assert_user(p_password text)
+returns void
+language plpgsql
+stable
+set search_path = ''
+as $$
+begin
+  if p_password is null or not exists (
+    select 1 from private.admin_settings where user_password = p_password
+  ) then
+    raise exception 'Forkert adgangskode';
+  end if;
+end;
+$$;
+revoke all on function private.assert_user(text) from public, anon, authenticated;
 
-create or replace function public.list_assignments(p_worker_id text)
+-- Worker functions -----------------------------------------------------------
+-- Every worker function takes p_password. The versions without it are dropped
+-- so they cannot be used to get around the password.
+drop function if exists public.list_assignments(text);
+drop function if exists public.claim_road(integer, text, text);
+drop function if exists public.complete_road(integer, text, double precision, double precision);
+drop function if exists public.update_position(text, double precision, double precision);
+drop function if exists public.release_road(integer, text);
+
+create or replace function public.verify_user_password(p_password text)
+returns boolean
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select p_password is not null and exists (
+    select 1 from private.admin_settings where user_password = p_password
+  );
+$$;
+
+grant execute on function public.verify_user_password(text) to anon, authenticated;
+
+create or replace function public.list_assignments(p_password text, p_worker_id text)
 returns table (
   road_id integer,
   worker_name text,
@@ -86,19 +126,23 @@ returns table (
   completed_at timestamptz,
   is_mine boolean
 )
-language sql
+language plpgsql
 stable
 security definer
 set search_path = public
 as $$
-  select a.road_id, a.worker_name, a.status, a.claimed_at, a.completed_at,
-         a.worker_id = p_worker_id and p_worker_id <> 'admin'
-  from public.road_assignments a;
+begin
+  perform private.assert_user(p_password);
+  return query
+    select a.road_id, a.worker_name, a.status, a.claimed_at, a.completed_at,
+           coalesce(a.worker_id = p_worker_id and p_worker_id <> 'admin', false)
+    from public.road_assignments a;
+end;
 $$;
 
-grant execute on function public.list_assignments(text) to anon, authenticated;
+grant execute on function public.list_assignments(text, text) to anon, authenticated;
 
-create or replace function public.claim_road(p_road_id integer, p_worker_id text, p_worker_name text)
+create or replace function public.claim_road(p_password text, p_road_id integer, p_worker_id text, p_worker_name text)
 returns public.road_assignments
 language plpgsql
 security definer
@@ -107,6 +151,7 @@ as $$
 declare
   result public.road_assignments;
 begin
+  perform private.assert_user(p_password);
   perform private.assert_worker(p_worker_id);
 
   insert into public.road_assignments (road_id, worker_id, worker_name)
@@ -124,9 +169,10 @@ begin
 end;
 $$;
 
-grant execute on function public.claim_road(integer, text, text) to anon, authenticated;
+grant execute on function public.claim_road(text, integer, text, text) to anon, authenticated;
 
 create or replace function public.complete_road(
+  p_password text,
   p_road_id integer,
   p_worker_id text,
   p_lat double precision default null,
@@ -138,6 +184,7 @@ security definer
 set search_path = public
 as $$
 begin
+  perform private.assert_user(p_password);
   perform private.assert_worker(p_worker_id);
 
   update public.road_assignments
@@ -155,9 +202,10 @@ begin
 end;
 $$;
 
-grant execute on function public.complete_road(integer, text, double precision, double precision) to anon, authenticated;
+grant execute on function public.complete_road(text, integer, text, double precision, double precision) to anon, authenticated;
 
 create or replace function public.update_position(
+  p_password text,
   p_worker_id text,
   p_lat double precision,
   p_lng double precision
@@ -168,6 +216,7 @@ security definer
 set search_path = public
 as $$
 begin
+  perform private.assert_user(p_password);
   perform private.assert_worker(p_worker_id);
 
   update public.road_assignments
@@ -179,15 +228,16 @@ begin
 end;
 $$;
 
-grant execute on function public.update_position(text, double precision, double precision) to anon, authenticated;
+grant execute on function public.update_position(text, text, double precision, double precision) to anon, authenticated;
 
-create or replace function public.release_road(p_road_id integer, p_worker_id text)
+create or replace function public.release_road(p_password text, p_road_id integer, p_worker_id text)
 returns void
 language plpgsql
 security definer
 set search_path = public
 as $$
 begin
+  perform private.assert_user(p_password);
   perform private.assert_worker(p_worker_id);
 
   delete from public.road_assignments
@@ -197,7 +247,7 @@ begin
 end;
 $$;
 
-grant execute on function public.release_road(integer, text) to anon, authenticated;
+grant execute on function public.release_road(text, integer, text) to anon, authenticated;
 
 -- Admin functions ------------------------------------------------------------
 

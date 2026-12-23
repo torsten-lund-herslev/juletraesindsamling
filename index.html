@@ -6,28 +6,44 @@
     <meta name="theme-color" content="#166534" />
     <title>Juletræsturen</title>
     <link rel="manifest" href="manifest.webmanifest" />
-    <link rel="stylesheet" href="styles.css?v=coords1" />
+    <link rel="stylesheet" href="styles.css?v=login1" />
   </head>
   <body>
     <header>
       <h1>Juletræsturen</h1>
-      <button id="admin-button" type="button">Admin</button>
+      <div class="header-buttons">
+        <button id="help-button" type="button">Hjælp</button>
+        <button id="admin-button" type="button">Admin</button>
+      </div>
     </header>
 
     <main>
-      <section id="worker-section" class="card">
+      <section id="login-section" class="card" hidden>
+        <h2>Log ind</h2>
+        <p>Skriv den fælles adgangskode, du har fået af arrangøren.</p>
+        <form id="login-form">
+          <label for="login-password">Adgangskode</label>
+          <input id="login-password" type="password" autocomplete="current-password" required />
+          <button type="submit">Log ind</button>
+          <p id="login-error" class="error" role="alert"></p>
+        </form>
+      </section>
+
+      <section id="worker-section" class="card" hidden>
         <label for="worker-name">Dit navn</label>
         <input id="worker-name" maxlength="60" autocomplete="name" />
       </section>
 
-      <section id="selection-section">
+      <section id="selection-section" hidden>
         <section id="public-map-section" class="card">
           <h2>Rutekort</h2>
           <div class="map-legend" aria-label="Kortforklaring">
             <span><i class="legend-available"></i>Ledig</span>
+            <span><i class="legend-mine"></i>Din rute</span>
             <span><i class="legend-active"></i>I gang</span>
             <span><i class="legend-completed"></i>Afsluttet</span>
           </div>
+          <p class="map-hint">Kortet viser alle ruter. Tryk på en prik for at se, hvem der kører den.</p>
           <div id="public-map"></div>
         </section>
         <div class="toolbar">
@@ -89,6 +105,45 @@
       </form>
     </dialog>
 
+    <dialog id="help-dialog">
+      <form method="dialog">
+        <h2>Sådan bruger du appen</h2>
+
+        <h3>1. Log ind og skriv dit navn</h3>
+        <p>Skriv den fælles adgangskode, du har fået af arrangøren. Skriv derefter dit navn i feltet <b>Dit navn</b>. Navnet kan ses af de andre hjælpere, så de ved, hvem der kører hvilken rute.</p>
+
+        <h3>2. Find en ledig rute</h3>
+        <p>Kortet viser alle veje med farver:</p>
+        <ul class="help-legend">
+          <li><i class="legend-available"></i><span><b>Rød</b>: ledig, ingen har valgt den endnu</span></li>
+          <li><i class="legend-mine"></i><span><b>Blå</b>: din rute</span></li>
+          <li><i class="legend-active"></i><span><b>Orange</b>: i gang, en anden kører den</span></li>
+          <li><i class="legend-completed"></i><span><b>Grøn</b>: afsluttet</span></li>
+        </ul>
+        <p>Tryk på en prik for at se vejens navn og hvem der kører den. Under kortet kan du vælge by og status. Listen viser de samme veje med antal sedler.</p>
+
+        <h3>3. Vælg ruten</h3>
+        <p>Tryk på en ledig vej og vælg <b>Vælg denne rute</b>. Så er den din, og ingen andre kan vælge den.</p>
+
+        <h3>4. Kør ruten</h3>
+        <p>Tryk på din rute og vælg <b>Åbn rute i kort</b> for at få vejvisning i Google Maps. Saml juletræerne på vejen.</p>
+        <p>Mens ruten er i gang, sender din telefon din position til arrangøren, hvis du har givet lov til placering. Positionen vises kun i administrationen.</p>
+
+        <h3>5. Marker ruten som afsluttet</h3>
+        <p>Når alle træer er samlet, så tryk på ruten og vælg <b>Marker som afsluttet</b>. Prikken bliver grøn for alle.</p>
+        <p>Kan du ikke nå ruten alligevel, så vælg <b>Frigiv rute</b>. Så bliver den ledig igen for de andre.</p>
+
+        <h3>Gode råd</h3>
+        <ul>
+          <li>Brug samme telefon hele dagen. Appen husker dine ruter på den telefon, du valgte dem på.</li>
+          <li>Du kan lægge appen på hjemmeskærmen: åbn browserens menu og vælg <b>Føj til startskærm</b>.</li>
+          <li>Kortet opdaterer sig selv hvert 10. sekund.</li>
+        </ul>
+
+        <button value="cancel">Luk</button>
+      </form>
+    </dialog>
+
     <link
       rel="stylesheet"
       href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
@@ -98,8 +153,8 @@
       integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
       crossorigin=""
     ></script>
-    <script src="config.js?v=coords1"></script>
-    <script src="roads.js?v=coords1"></script>
-    <script src="app.js?v=coords1"></script>
+    <script src="config.js?v=login1"></script>
+    <script src="roads.js?v=login1"></script>
+    <script src="app.js?v=login1"></script>
   </body>
 </html>

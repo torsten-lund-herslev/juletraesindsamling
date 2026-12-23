@@ -28,6 +28,14 @@ Uden Supabase-konfiguration fungerer appen i demo-mode i browserens lokale lager
 
    Kør samme sætning igen for at skifte PIN.
 
+5. Sæt den fælles adgangskode, som alle hjælpere skal bruge for at logge ind (kræver at PIN'en fra trin 4 er sat):
+
+   ```sql
+   update private.admin_settings set user_password = 'FÆLLES-ADGANGSKODE';
+   ```
+
+   Kør samme sætning igen for at skifte adgangskode. Alle hjælpere bliver så sendt tilbage til login.
+
 Browseren kan ikke læse eller skrive tabellen direkte. Alt går gennem funktionerne i `schema.sql`, som tjekker hjælperens id eller admin-PIN'en.
 
 ## GitHub Pages

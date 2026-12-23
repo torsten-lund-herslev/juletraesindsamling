@@ -25,11 +25,23 @@ function escapeHtml(value) {
 // Set only after the database has accepted the PIN; kept in memory only.
 let adminPin = null;
 
-function rpc(name, params) {
-  return supabaseRequest(`rpc/${name}`, {
-    method: "POST",
-    body: JSON.stringify(params),
-  });
+// Shared helper password. Remembered on this phone so helpers only type it
+// once; the database checks it on every call.
+const PASSWORD_KEY = "juletrae-password";
+let userPassword = localStorage.getItem(PASSWORD_KEY);
+let loggedIn = !supabaseConfigured;
+
+async function rpc(name, params) {
+  try {
+    return await supabaseRequest(`rpc/${name}`, {
+      method: "POST",
+      body: JSON.stringify(params),
+    });
+  } catch (error) {
+    // The password was changed or is wrong: send the helper back to login.
+    if (error.message === "Forkert adgangskode") showLogin();
+    throw error;
+  }
 }
 
 async function supabaseRequest(path, options = {}) {
@@ -87,7 +99,10 @@ async function loadAssignments() {
   try {
     const data = adminPin
       ? await rpc("admin_list_assignments", { p_admin_pin: adminPin })
-      : await rpc("list_assignments", { p_worker_id: workerId });
+      : await rpc("list_assignments", {
+          p_password: userPassword,
+          p_worker_id: workerId,
+        });
     assignments = Object.fromEntries(data.map((item) => [item.road_id, item]));
   } catch (error) {
     document.querySelector("#road-list").textContent =
@@ -131,7 +146,7 @@ function renderRoads() {
     name.textContent = road.name;
     const meta = document.createElement("small");
     const label =
-      state === "completed" ? "Afsluttet" :
+      state === "completed" ? `Afsluttet af ${assignments[road.id].worker_name}` :
       state === "mine" ? "Din rute" :
       state === "claimed" ? `Arbejdes af ${assignments[road.id].worker_name}` :
       `${road.tickets} sedler`;
@@ -166,6 +181,7 @@ async function claimRoad(road) {
   } else {
     try {
       const data = await rpc("claim_road", {
+        p_password: userPassword,
         p_road_id: road.id,
         p_worker_id: workerId,
         p_worker_name: workerName(),
@@ -246,6 +262,7 @@ completeButton.addEventListener("click", async () => {
     const position = await getPosition();
     try {
       await rpc("complete_road", {
+        p_password: userPassword,
         p_road_id: selectedRoad.id,
         p_worker_id: workerId,
         p_lat: position?.coords.latitude ?? null,
@@ -269,6 +286,7 @@ releaseButton.addEventListener("click", async () => {
   } else {
     try {
       await rpc("release_road", {
+        p_password: userPassword,
         p_road_id: selectedRoad.id,
         p_worker_id: workerId,
       });
@@ -300,6 +318,7 @@ function startGps() {
     if (!supabaseConfigured) return;
     try {
       await rpc("update_position", {
+        p_password: userPassword,
         p_worker_id: workerId,
         p_lat: position.coords.latitude,
         p_lng: position.coords.longitude,
@@ -331,6 +350,7 @@ document.querySelector("#admin-button").addEventListener("click", async () => {
   adminPin = pin;
   await loadAssignments();
   document.body.classList.add("admin-mode");
+  document.querySelector("#login-section").hidden = true;
   document.querySelector("#selection-section").hidden = true;
   document.querySelector("#worker-section").hidden = true;
   document.querySelector("#admin-section").hidden = false;
@@ -340,13 +360,14 @@ document.querySelector("#admin-button").addEventListener("click", async () => {
 
 document.querySelector("#close-admin").addEventListener("click", async () => {
   adminPin = null;
-  await loadAssignments();
-  renderRoads();
+  if (loggedIn) {
+    await loadAssignments();
+    renderRoads();
+  }
   document.body.classList.remove("admin-mode");
   document.querySelector("#admin-section").hidden = true;
-  document.querySelector("#worker-section").hidden = false;
-  document.querySelector("#selection-section").hidden = false;
-  renderPublicMap();
+  if (loggedIn) showApp();
+  else showLogin();
 });
 
 document.querySelector("#reset-roads").addEventListener("click", async () => {
@@ -560,25 +581,25 @@ function renderPublicMap() {
     publicMapMarkers.clearLayers();
   }
 
+  // The map always shows every road, so everyone can see what is in progress
+  // and done and by whom. The status filter only applies to the list.
   const town = townFilter.value;
-  const status = statusFilter.value;
 
   roads.forEach((road) => {
     if (town !== "all" && road.town !== town) return;
     const roadStatus = statusFor(road);
-    if (status === "available" && roadStatus !== "available") return;
-    if (status === "mine" && roadStatus !== "mine") return;
 
     const assignment = assignments[road.id];
     const color =
       roadStatus === "completed" ? "#16a34a" :
-      roadStatus === "mine" || roadStatus === "claimed" ? "#f97316" :
+      roadStatus === "mine" ? "#2563eb" :
+      roadStatus === "claimed" ? "#f97316" :
       "#dc2626";
     const statusLabel =
-      roadStatus === "completed" ? "Afsluttet" :
+      roadStatus === "completed" ? `Afsluttet af ${assignment.worker_name}` :
       roadStatus === "mine" ? "I gang - din rute" :
       roadStatus === "claimed" ? `I gang - ${assignment.worker_name}` :
-      "Ledig";
+      `Ledig · ${road.tickets} sedler`;
 
     const coordinates = roadCoordinates(road);
     if (!coordinates) return;
@@ -618,24 +639,95 @@ function initTowns() {
 townFilter.addEventListener("change", renderRoads);
 townFilter.addEventListener("change", renderPublicMap);
 statusFilter.addEventListener("change", renderRoads);
-statusFilter.addEventListener("change", renderPublicMap);
 document.querySelector("#admin-town-filter").addEventListener("change", renderAdminRoadList);
 document.querySelector("#admin-status-filter").addEventListener("change", renderAdminRoadList);
 
-initTowns();
-if (supabaseConfigured || (!config.supabaseUrl || !config.supabaseAnonKey)) {
-  loadAssignments().then(renderRoads).catch((error) => {
-    document.querySelector("#road-list").textContent =
-      "Kunne ikke indlæse ruter: " + error.message;
-  });
-  loadAssignments().then(renderPublicMap);
+function showLogin() {
+  loggedIn = false;
+  userPassword = null;
+  localStorage.removeItem(PASSWORD_KEY);
+  if (adminPin) return; // stay in admin; login shows when admin closes
+  document.querySelector("#worker-section").hidden = true;
+  document.querySelector("#selection-section").hidden = true;
+  document.querySelector("#login-section").hidden = false;
+  document.querySelector("#login-password").focus();
 }
-renderPublicMap();
 
-setInterval(async () => {
+function showApp() {
+  document.querySelector("#login-section").hidden = true;
+  document.querySelector("#worker-section").hidden = false;
+  document.querySelector("#selection-section").hidden = false;
+  // The map is created here, once it is visible, so it gets the right size.
+  renderPublicMap();
+}
+
+async function refresh() {
   await loadAssignments();
   renderRoads();
   renderPublicMap();
+}
+
+async function checkPassword(password) {
+  return rpc("verify_user_password", { p_password: password });
+}
+
+document.querySelector("#login-form").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const input = document.querySelector("#login-password");
+  const error = document.querySelector("#login-error");
+  error.textContent = "";
+  try {
+    if (!(await checkPassword(input.value))) {
+      error.textContent = "Forkert adgangskode. Prøv igen.";
+      input.select();
+      return;
+    }
+  } catch (err) {
+    error.textContent = "Kunne ikke logge ind: " + err.message;
+    return;
+  }
+  userPassword = input.value;
+  localStorage.setItem(PASSWORD_KEY, userPassword);
+  loggedIn = true;
+  input.value = "";
+  showApp();
+  await refresh();
+});
+
+document.querySelector("#help-button").addEventListener("click", () => {
+  document.querySelector("#help-dialog").showModal();
+});
+
+async function start() {
+  initTowns();
+  if (supabaseConfigured) {
+    let ok = false;
+    if (userPassword) {
+      try {
+        ok = await checkPassword(userPassword);
+      } catch (_) {
+        ok = true; // offline: keep the saved password and try again later
+      }
+    }
+    if (!ok) {
+      showLogin();
+      return;
+    }
+    loggedIn = true;
+  }
+  showApp();
+  await refresh();
+}
+
+start();
+
+setInterval(async () => {
+  if (!loggedIn && !adminPin) return;
+  await loadAssignments();
+  if (loggedIn && !adminPin) {
+    renderRoads();
+    renderPublicMap();
+  }
   if (!document.querySelector("#admin-section").hidden) {
     renderAdminMap();
     renderAdminRoadList();
