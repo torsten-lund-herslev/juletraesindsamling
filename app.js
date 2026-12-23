@@ -313,6 +313,7 @@ document.querySelector("#admin-button").addEventListener("click", () => {
     alert("Forkert PIN.");
     return;
   }
+  document.body.classList.add("admin-mode");
   document.querySelector("#selection-section").hidden = true;
   document.querySelector("#worker-section").hidden = true;
   document.querySelector("#admin-section").hidden = false;
@@ -321,6 +322,7 @@ document.querySelector("#admin-button").addEventListener("click", () => {
 });
 
 document.querySelector("#close-admin").addEventListener("click", () => {
+  document.body.classList.remove("admin-mode");
   document.querySelector("#admin-section").hidden = true;
   document.querySelector("#worker-section").hidden = false;
   document.querySelector("#selection-section").hidden = false;
