@@ -411,9 +411,14 @@ function renderAdminRoadList() {
   const container = document.querySelector("#admin-road-list");
   container.replaceChildren();
 
+  const town = document.querySelector("#admin-town-filter").value;
+  const statusFilterValue = document.querySelector("#admin-status-filter").value;
+
   roads.forEach((road) => {
+    if (town !== "all" && road.town !== town) return;
     const assignment = assignments[road.id];
     const status = assignment?.status || "available";
+    if (statusFilterValue !== "all" && status !== statusFilterValue) return;
     const row = document.createElement("div");
     row.className = "admin-road-row";
 
@@ -483,11 +488,18 @@ function initTowns() {
       option.value = town;
       option.textContent = town;
       townFilter.append(option);
+
+      const adminOption = document.createElement("option");
+      adminOption.value = town;
+      adminOption.textContent = town;
+      document.querySelector("#admin-town-filter").append(adminOption);
     });
 }
 
 townFilter.addEventListener("change", renderRoads);
 statusFilter.addEventListener("change", renderRoads);
+document.querySelector("#admin-town-filter").addEventListener("change", renderAdminRoadList);
+document.querySelector("#admin-status-filter").addEventListener("change", renderAdminRoadList);
 
 initTowns();
 if (supabaseConfigured || (!config.supabaseUrl || !config.supabaseAnonKey)) {

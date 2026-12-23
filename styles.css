@@ -60,6 +60,7 @@ dialog form { display: grid; gap: 8px; }
 }
 .admin-road-row small { display: block; color: #687168; }
 .admin-road-status select { min-width: 150px; }
+.admin-toolbar-filters { margin: 8px 0; }
 @media (max-width: 520px) {
   .toolbar { grid-template-columns: 1fr 1fr; }
   .admin-toolbar { align-items: flex-start; gap: 8px; }

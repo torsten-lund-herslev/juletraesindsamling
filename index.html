@@ -54,6 +54,19 @@
           </div>
         </div>
         <p id="admin-status"></p>
+        <div class="toolbar admin-toolbar-filters">
+          <label for="admin-town-filter">By</label>
+          <select id="admin-town-filter">
+            <option value="all">Alle byer</option>
+          </select>
+          <label for="admin-status-filter">Status</label>
+          <select id="admin-status-filter">
+            <option value="all">Alle</option>
+            <option value="available">Ledige</option>
+            <option value="claimed">I gang</option>
+            <option value="completed">Afsluttet</option>
+          </select>
+        </div>
         <div id="admin-road-list" class="admin-road-list"></div>
         <div id="map"></div>
       </section>
