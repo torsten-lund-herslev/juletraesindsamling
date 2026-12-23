@@ -94,7 +94,8 @@ begin
     raise exception 'Ugyldig administrator-PIN';
   end if;
 
-  delete from public.road_assignments;
+  delete from public.road_assignments
+  where true;
 end;
 $$;
 
