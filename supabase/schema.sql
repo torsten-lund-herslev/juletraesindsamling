@@ -305,3 +305,6 @@ end;
 $$;
 
 grant execute on function public.set_admin_road_status(text, integer, text, text) to anon, authenticated;
+
+-- Make the API see the new functions immediately.
+notify pgrst, 'reload schema';
