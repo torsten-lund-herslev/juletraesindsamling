@@ -467,19 +467,79 @@ function renderAdminMap() {
     adminMapMarkers.clearLayers();
   }
 
-  Object.values(assignments).forEach((assignment) => {
+  const town = document.querySelector("#admin-town-filter").value;
+  const statusFilterValue = document.querySelector("#admin-status-filter").value;
+
+  roads.forEach((road) => {
+    if (town !== "all" && road.town !== town) return;
+    const assignment = assignments[road.id];
+    if (!assignment) return;
+    if (statusFilterValue !== "all" && assignment.status !== statusFilterValue) return;
+
+    const color =
+      assignment.status === "completed" ? "#16a34a" : "#f97316";
+    const statusLabel =
+      assignment.status === "completed" ? "Afsluttet" : "I gang";
+    const popup = `${road.name}<br>${assignment.worker_name}<br>${statusLabel}`;
+
     if (assignment.last_lat && assignment.last_lng) {
-      const color = assignment.status === "completed" ? "#16a34a" : "#2563eb";
       window.L.circleMarker([assignment.last_lat, assignment.last_lng], {
-        radius: 8,
-        color,
+        radius: 9,
+        color: "#ffffff",
+        weight: 2,
         fillColor: color,
-        fillOpacity: 0.8,
-      }).addTo(adminMapMarkers).bindPopup(`${assignment.worker_name}<br>${assignment.status}`);
+        fillOpacity: 0.95,
+      }).addTo(adminMapMarkers).bindPopup(popup);
+    } else {
+      locateRoadForAdminMap(road).then((coordinates) => {
+        if (!coordinates) return;
+        const current = assignments[road.id];
+        if (!current) return;
+        const currentStatus = current.status === "completed" ? "Afsluttet" : "I gang";
+        const currentColor = current.status === "completed" ? "#16a34a" : "#f97316";
+        window.L.circleMarker(coordinates, {
+          radius: 9,
+          color: "#ffffff",
+          weight: 2,
+          fillColor: currentColor,
+          fillOpacity: 0.95,
+        }).addTo(adminMapMarkers).bindPopup(
+          `${road.name}<br>${current.worker_name}<br>${currentStatus}`
+        );
+      });
     }
   });
   document.querySelector("#admin-status").textContent =
     `${Object.keys(assignments).length} aktive eller afsluttede ruter`;
+}
+
+const roadCoordinateCache = JSON.parse(
+  localStorage.getItem("juletrae-road-coordinates") || "{}"
+);
+
+async function locateRoadForAdminMap(road) {
+  if (roadCoordinateCache[road.id]) {
+    return roadCoordinateCache[road.id];
+  }
+  try {
+    const query = encodeURIComponent(`${road.name}, ${road.town}, Denmark`);
+    const response = await fetch(
+      `https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=dk&q=${query}`,
+      { headers: { Accept: "application/json" } }
+    );
+    if (!response.ok) return null;
+    const results = await response.json();
+    if (!results.length) return null;
+    const coordinates = [Number(results[0].lat), Number(results[0].lon)];
+    roadCoordinateCache[road.id] = coordinates;
+    localStorage.setItem(
+      "juletrae-road-coordinates",
+      JSON.stringify(roadCoordinateCache)
+    );
+    return coordinates;
+  } catch (_) {
+    return null;
+  }
 }
 
 function initTowns() {
