@@ -316,6 +316,7 @@ document.querySelector("#admin-button").addEventListener("click", () => {
   document.querySelector("#selection-section").hidden = true;
   document.querySelector("#worker-section").hidden = true;
   document.querySelector("#admin-section").hidden = false;
+  renderAdminRoadList();
   renderAdminMap();
 });
 
@@ -345,17 +346,119 @@ document.querySelector("#reset-roads").addEventListener("click", async () => {
   }
   renderRoads();
   renderAdminMap();
+  renderAdminRoadList();
   document.querySelector("#admin-status").textContent =
     "Alle ruter er nulstillet.";
 });
 
+let adminMap = null;
+let adminMapMarkers = null;
+
+async function setAdminRoadStatus(road, status) {
+  let workerName = "Administrator";
+  const existing = assignments[road.id];
+
+  if (status === "claimed") {
+    workerName = prompt(
+      "Hvem arbejder på denne rute?",
+      existing?.worker_name && existing.worker_name !== "Administrator"
+        ? existing.worker_name
+        : ""
+    );
+    if (!workerName?.trim()) return;
+  } else if (status === "completed" && existing?.worker_name) {
+    workerName = existing.worker_name;
+  }
+
+  if (!supabaseConfigured) {
+    if (status === "available") {
+      delete assignments[road.id];
+    } else {
+      assignments[road.id] = {
+        road_id: road.id,
+        worker_id: existing?.worker_id || "admin",
+        worker_name: workerName.trim(),
+        status,
+        completed_at: status === "completed" ? new Date().toISOString() : null,
+      };
+    }
+    localStorage.setItem("juletrae-demo", JSON.stringify(assignments));
+  } else {
+    try {
+      await supabaseRequest("rpc/set_admin_road_status", {
+        method: "POST",
+        body: JSON.stringify({
+          p_admin_pin: config.adminPin,
+          p_road_id: road.id,
+          p_status: status,
+          p_worker_name: workerName.trim(),
+        }),
+      });
+      await loadAssignments();
+    } catch (error) {
+      alert(error.message);
+      renderAdminRoadList();
+      return;
+    }
+  }
+
+  renderRoads();
+  renderAdminRoadList();
+  renderAdminMap();
+}
+
+function renderAdminRoadList() {
+  const container = document.querySelector("#admin-road-list");
+  container.replaceChildren();
+
+  roads.forEach((road) => {
+    const assignment = assignments[road.id];
+    const status = assignment?.status || "available";
+    const row = document.createElement("div");
+    row.className = "admin-road-row";
+
+    const details = document.createElement("div");
+    details.textContent = road.name;
+    const meta = document.createElement("small");
+    meta.textContent =
+      `${road.town} · Rute ${road.route} · ${road.tickets} sedler` +
+      (assignment?.worker_name ? ` · ${assignment.worker_name}` : "");
+    details.append(meta);
+
+    const control = document.createElement("div");
+    control.className = "admin-road-status";
+    const select = document.createElement("select");
+    [
+      ["available", "Ledig"],
+      ["claimed", "I gang"],
+      ["completed", "Afsluttet"],
+    ].forEach(([value, label]) => {
+      const option = document.createElement("option");
+      option.value = value;
+      option.textContent = label;
+      option.selected = status === value;
+      select.append(option);
+    });
+    select.addEventListener("change", () => setAdminRoadStatus(road, select.value));
+    control.append(select);
+
+    row.append(details, control);
+    container.append(row);
+  });
+}
+
 function renderAdminMap() {
   if (!window.L) return;
   const mapElement = document.querySelector("#map");
-  const map = window.L.map(mapElement).setView([55.47, 9.57], 11);
-  window.L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-    attribution: "&copy; OpenStreetMap-bidragsydere",
-  }).addTo(map);
+  if (!adminMap) {
+    adminMap = window.L.map(mapElement).setView([55.47, 9.57], 11);
+    window.L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      attribution: "&copy; OpenStreetMap-bidragsydere",
+    }).addTo(adminMap);
+    adminMapMarkers = window.L.layerGroup().addTo(adminMap);
+  } else {
+    adminMapMarkers.clearLayers();
+  }
 
   Object.values(assignments).forEach((assignment) => {
     if (assignment.last_lat && assignment.last_lng) {
@@ -365,7 +468,7 @@ function renderAdminMap() {
         color,
         fillColor: color,
         fillOpacity: 0.8,
-      }).addTo(map).bindPopup(`${assignment.worker_name}<br>${assignment.status}`);
+      }).addTo(adminMapMarkers).bindPopup(`${assignment.worker_name}<br>${assignment.status}`);
     }
   });
   document.querySelector("#admin-status").textContent =
@@ -399,6 +502,7 @@ setInterval(async () => {
   renderRoads();
   if (!document.querySelector("#admin-section").hidden) {
     renderAdminMap();
+    renderAdminRoadList();
   }
 }, 10000);
 

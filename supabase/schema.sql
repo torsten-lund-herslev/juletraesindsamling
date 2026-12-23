@@ -100,3 +100,59 @@ end;
 $$;
 
 grant execute on function public.reset_all_roads(text) to anon, authenticated;
+
+create or replace function public.set_admin_road_status(
+  p_admin_pin text,
+  p_road_id integer,
+  p_status text,
+  p_worker_name text default 'Administrator'
+)
+returns public.road_assignments
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  result public.road_assignments;
+begin
+  if p_admin_pin <> 'TakDenBruneKo' then
+    raise exception 'Ugyldig administrator-PIN';
+  end if;
+
+  if p_status = 'available' then
+    delete from public.road_assignments
+    where road_id = p_road_id;
+    return null;
+  elsif p_status not in ('claimed', 'completed') then
+    raise exception 'Ugyldig rute-status';
+  end if;
+
+  insert into public.road_assignments (
+    road_id,
+    worker_id,
+    worker_name,
+    status,
+    completed_at
+  )
+  values (
+    p_road_id,
+    'admin',
+    coalesce(nullif(trim(p_worker_name), ''), 'Administrator'),
+    p_status,
+    case when p_status = 'completed' then now() else null end
+  )
+  on conflict (road_id) do update
+  set
+    worker_name = excluded.worker_name,
+    worker_id = coalesce(public.road_assignments.worker_id, 'admin'),
+    status = excluded.status,
+    completed_at = excluded.completed_at;
+
+  select * into result
+  from public.road_assignments
+  where road_id = p_road_id;
+  return result;
+end;
+$$;
+
+grant execute on function public.set_admin_road_status(text, integer, text, text) to anon, authenticated;
