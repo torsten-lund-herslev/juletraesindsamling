@@ -1,0 +1,71 @@
+create table if not exists public.road_assignments (
+  road_id integer primary key,
+  worker_id text not null,
+  worker_name text not null,
+  status text not null default 'claimed' check (status in ('claimed', 'completed')),
+  claimed_at timestamptz not null default now(),
+  completed_at timestamptz,
+  last_lat double precision,
+  last_lng double precision,
+  last_seen_at timestamptz
+);
+
+alter table public.road_assignments enable row level security;
+
+create policy "Public read assignments"
+on public.road_assignments for select
+to anon, authenticated
+using (true);
+
+create policy "Public insert assignments"
+on public.road_assignments for insert
+to anon, authenticated
+with check (true);
+
+create policy "Public update assignments"
+on public.road_assignments for update
+to anon, authenticated
+using (true)
+with check (true);
+
+create or replace function public.claim_road(p_road_id integer, p_worker_id text, p_worker_name text)
+returns public.road_assignments
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  result public.road_assignments;
+begin
+  insert into public.road_assignments (road_id, worker_id, worker_name)
+  values (p_road_id, p_worker_id, p_worker_name)
+  on conflict (road_id) do nothing;
+
+  select * into result
+  from public.road_assignments
+  where road_id = p_road_id;
+
+  if result is null or result.worker_id <> p_worker_id then
+    raise exception 'Ruten er allerede valgt';
+  end;
+  return result;
+end;
+$$;
+
+grant execute on function public.claim_road(integer, text, text) to anon, authenticated;
+
+create or replace function public.release_road(p_road_id integer, p_worker_id text)
+returns void
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  delete from public.road_assignments
+  where road_id = p_road_id
+    and worker_id = p_worker_id
+    and status <> 'completed';
+end;
+$$;
+
+grant execute on function public.release_road(integer, text) to anon, authenticated;

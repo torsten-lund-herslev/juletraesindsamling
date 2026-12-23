@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="da">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#166534" />
+    <title>Juletræsturen</title>
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header>
+      <h1>Juletræsturen</h1>
+      <button id="admin-button" type="button">Admin</button>
+    </header>
+
+    <main>
+      <section id="worker-section" class="card">
+        <label for="worker-name">Dit navn</label>
+        <input id="worker-name" maxlength="60" autocomplete="name" />
+        <label for="trailer-capacity">Ledig plads på traileren</label>
+        <select id="trailer-capacity">
+          <option value="0">Ingen plads</option>
+          <option value="10">Ca. 10 træer</option>
+          <option value="25">Ca. 25 træer</option>
+          <option value="50">Ca. 50 træer eller mere</option>
+        </select>
+      </section>
+
+      <section id="selection-section">
+        <div class="toolbar">
+          <label for="town-filter">By</label>
+          <select id="town-filter">
+            <option value="all">Alle byer</option>
+          </select>
+          <label for="status-filter">Status</label>
+          <select id="status-filter">
+            <option value="available">Ledige</option>
+            <option value="mine">Mine ruter</option>
+            <option value="all">Alle</option>
+          </select>
+        </div>
+        <div id="road-list" class="road-list"></div>
+      </section>
+
+      <section id="admin-section" class="card" hidden>
+        <div class="admin-toolbar">
+          <h2>Administration</h2>
+          <button id="close-admin" type="button">Luk</button>
+        </div>
+        <p id="admin-status"></p>
+        <div id="map"></div>
+      </section>
+    </main>
+
+    <dialog id="road-dialog">
+      <form method="dialog">
+        <h2 id="dialog-title"></h2>
+        <p id="dialog-tickets"></p>
+        <button id="directions-button" type="button">Åbn rute i kort</button>
+        <button id="complete-button" type="button">Marker som afsluttet</button>
+        <button id="release-button" type="button">Frigiv rute</button>
+        <button value="cancel">Luk</button>
+      </form>
+    </dialog>
+
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+      integrity="sha256-p4NxAoJBhIINfQ3jnskpWzPj7xM44+Lmld50R5Q4nZ4="
+      crossorigin=""
+    />
+    <script
+      src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+      integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+      crossorigin=""
+    ></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+    <script src="config.js"></script>
+    <script src="roads.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>

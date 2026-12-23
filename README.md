@@ -1,0 +1,45 @@
+# Juletræsturen
+
+Mobilwebapp til at fordele indsamling af juletræer i Herslev, Taulov og Skærbæk.
+
+## Lokal start
+
+Appen er ren HTML/CSS/JavaScript og kan køres med:
+
+```powershell
+python -m http.server 8080
+```
+
+Åbn `http://localhost:8080`.
+
+Uden Supabase-konfiguration fungerer appen i demo-mode i browserens lokale lager.
+
+## Supabase
+
+1. Opret et gratis Supabase-projekt.
+2. Kør `supabase/schema.sql` i SQL editor.
+3. Sæt `supabaseUrl` og `supabaseAnonKey` i `config.js`.
+4. Skift `adminPin` til en hemmelig kode.
+
+## GitHub Pages
+
+1. Opret GitHub-repository og push denne mappe.
+2. Gå til **Settings -> Pages**.
+3. Vælg **Deploy from a branch**, branch `main`, root.
+4. Appens offentlige URL bliver `https://<bruger>.github.io/<repository>/`.
+
+## Hosting-budget
+
+- GitHub Pages: gratis for statisk hosting.
+- Supabase free tier: gratis database og API for en begivenhed.
+- Leaflet og OpenStreetMap: gratis kort uden billedhosting.
+- Google Maps: åbnes kun som navigation fra telefonens egen app.
+
+Forventet mål: dansk domæne omkring 20-100 kr. årligt, mens GitHub Pages og Supabase forbliver gratis indtil trafik eller lagringsgrænser overstiges.
+
+## Næste tekniske trin før begivenheden
+
+- Tilføj præcise koordinater til alle 135 veje og marker færdige ruter som grønne linjer på Leaflet-kortet.
+- Kræv Google eller Apple-sign-in for kun at give én bruger lov til at ændre sin egen rute.
+- Flyt admin-PIN fra frontend til en autentificeret adminrolle i Supabase.
+- Lav en service-plan for backup og test med trafik fra alle deltagere.
