@@ -316,6 +316,10 @@ begin
   if nullif(trim(p_body), '') is null then
     raise exception 'Beskeden er tom';
   end if;
+  -- Only admin_send_message may use this name, so helpers can trust it.
+  if lower(trim(p_worker_name)) in ('admin', 'administrator') then
+    raise exception 'Navnet er reserveret til arrangøren';
+  end if;
 
   insert into public.chat_messages (worker_id, worker_name, body)
   values (
@@ -384,6 +388,76 @@ end;
 $$;
 
 grant execute on function public.reset_all_roads(text) to anon, authenticated;
+
+create or replace function public.admin_list_messages(
+  p_admin_pin text,
+  p_after_id bigint default 0
+)
+returns table (
+  id bigint,
+  worker_name text,
+  body text,
+  created_at timestamptz,
+  is_mine boolean
+)
+language plpgsql
+stable
+security definer
+set search_path = public
+as $$
+begin
+  perform private.assert_admin(p_admin_pin);
+  return query
+    select r.id, r.worker_name, r.body, r.created_at, r.worker_id = 'admin'
+    from (
+      select m.*
+      from public.chat_messages m
+      where m.id > coalesce(p_after_id, 0)
+      order by m.id desc
+      limit 100
+    ) r
+    order by r.id;
+end;
+$$;
+
+grant execute on function public.admin_list_messages(text, bigint) to anon, authenticated;
+
+create or replace function public.admin_send_message(p_admin_pin text, p_body text)
+returns void
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  perform private.assert_admin(p_admin_pin);
+
+  if nullif(trim(p_body), '') is null then
+    raise exception 'Beskeden er tom';
+  end if;
+
+  insert into public.chat_messages (worker_id, worker_name, body)
+  values ('admin', 'Admin', left(trim(p_body), 500));
+end;
+$$;
+
+grant execute on function public.admin_send_message(text, text) to anon, authenticated;
+
+-- Keeps the id sequence running: phones use the ids to spot new messages.
+create or replace function public.reset_chat(p_admin_pin text)
+returns void
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  perform private.assert_admin(p_admin_pin);
+
+  delete from public.chat_messages
+  where true;
+end;
+$$;
+
+grant execute on function public.reset_chat(text) to anon, authenticated;
 
 -- The return type changed from road_assignments to void, which
 -- "create or replace" cannot do, so drop the old version first.

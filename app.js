@@ -358,8 +358,11 @@ document.querySelector("#admin-button").addEventListener("click", async () => {
   document.querySelector("#selection-section").hidden = true;
   document.querySelector("#worker-section").hidden = true;
   document.querySelector("#admin-section").hidden = false;
+  chatButton.hidden = false;
   renderAdminRoadList();
   renderAdminMap();
+  clearChat();
+  await loadChat();
 });
 
 document.querySelector("#close-admin").addEventListener("click", async () => {
@@ -370,8 +373,30 @@ document.querySelector("#close-admin").addEventListener("click", async () => {
   }
   document.body.classList.remove("admin-mode");
   document.querySelector("#admin-section").hidden = true;
-  if (loggedIn) showApp();
-  else showLogin();
+  clearChat();
+  if (loggedIn) {
+    showApp();
+    await loadChat();
+  } else {
+    showLogin();
+  }
+});
+
+document.querySelector("#reset-chat").addEventListener("click", async () => {
+  if (!confirm("Slet alle beskeder i chatten for alle?")) return;
+  if (!supabaseConfigured) {
+    localStorage.removeItem(CHAT_DEMO_KEY);
+    localStorage.removeItem(CHAT_READ_KEY);
+  } else {
+    try {
+      await rpc("reset_chat", { p_admin_pin: adminPin });
+    } catch (error) {
+      alert(error.message);
+      return;
+    }
+  }
+  clearChat();
+  document.querySelector("#admin-status").textContent = "Chatten er nulstillet.";
 });
 
 document.querySelector("#reset-roads").addEventListener("click", async () => {
@@ -672,9 +697,9 @@ function showLogin() {
   loggedIn = false;
   userPassword = null;
   localStorage.removeItem(PASSWORD_KEY);
+  if (adminPin) return; // stay in admin; login shows when admin closes
   chatDialog.close();
   chatButton.hidden = true;
-  if (adminPin) return; // stay in admin; login shows when admin closes
   document.querySelector("#worker-section").hidden = true;
   document.querySelector("#selection-section").hidden = true;
   document.querySelector("#login-section").hidden = false;
@@ -748,33 +773,57 @@ const chatSend = document.querySelector("#chat-send");
 // Keyed by message id, so two overlapping fetches cannot show one twice.
 const chatMessages = new Map();
 let chatLastId = 0;
+// Goes up on every clear, so replies to older requests can be ignored.
+let chatVersion = 0;
 
-async function fetchMessages() {
+function clearChat() {
+  chatVersion += 1;
+  chatMessages.clear();
+  chatLastId = 0;
+  renderChat();
+  updateChatUnread();
+}
+
+async function fetchMessages(afterId) {
   if (!supabaseConfigured) {
+    const sender = adminPin ? "admin" : workerId;
     return JSON.parse(localStorage.getItem(CHAT_DEMO_KEY) || "[]")
-      .filter((message) => message.id > chatLastId)
-      .map((message) => ({ ...message, is_mine: message.worker_id === workerId }));
+      .filter((message) => message.id > afterId)
+      .map((message) => ({ ...message, is_mine: message.worker_id === sender }));
+  }
+  if (adminPin) {
+    return rpc("admin_list_messages", { p_admin_pin: adminPin, p_after_id: afterId });
   }
   return rpc("list_messages", {
     p_password: userPassword,
     p_worker_id: workerId,
-    p_after_id: chatLastId,
+    p_after_id: afterId,
   });
 }
 
 async function loadChat() {
-  if (!loggedIn || adminPin) return;
+  if (!loggedIn && !adminPin) return;
+  const version = chatVersion;
+  const lastId = chatLastId;
   try {
-    const messages = await fetchMessages();
-    if (!loggedIn) return;
-    messages.forEach((message) => {
+    // Ask for the last known message again: if it is gone, the chat was reset.
+    const messages = await fetchMessages(Math.max(lastId - 1, 0));
+    if (version !== chatVersion || (!loggedIn && !adminPin)) return;
+    chatError.textContent = "";
+    if (lastId && !messages.some((message) => message.id === lastId)) {
+      clearChat();
+      await loadChat();
+      return;
+    }
+    const added = messages.filter((message) => !chatMessages.has(message.id));
+    added.forEach((message) => {
       chatMessages.set(message.id, message);
       chatLastId = Math.max(chatLastId, message.id);
     });
-    chatError.textContent = "";
-    if (messages.length) renderChat();
+    if (added.length) renderChat();
     updateChatUnread();
   } catch (error) {
+    if (version !== chatVersion) return;
     chatError.textContent = "Kunne ikke hente beskeder: " + error.message;
   }
 }
@@ -839,7 +888,7 @@ document.querySelector("#chat-form").addEventListener("submit", async (event) =>
   event.preventDefault();
   const body = chatInput.value.trim();
   if (!body || chatSend.disabled) return;
-  if (!workerNameInput.value.trim()) {
+  if (!adminPin && !workerNameInput.value.trim()) {
     chatDialog.close();
     workerNameInput.focus();
     alert("Indtast dit navn først.");
@@ -852,12 +901,14 @@ document.querySelector("#chat-form").addEventListener("submit", async (event) =>
       const messages = JSON.parse(localStorage.getItem(CHAT_DEMO_KEY) || "[]");
       messages.push({
         id: (messages.at(-1)?.id || 0) + 1,
-        worker_id: workerId,
-        worker_name: workerName(),
+        worker_id: adminPin ? "admin" : workerId,
+        worker_name: adminPin ? "Admin" : workerName(),
         body,
         created_at: new Date().toISOString(),
       });
       localStorage.setItem(CHAT_DEMO_KEY, JSON.stringify(messages));
+    } else if (adminPin) {
+      await rpc("admin_send_message", { p_admin_pin: adminPin, p_body: body });
     } else {
       await rpc("send_message", {
         p_password: userPassword,

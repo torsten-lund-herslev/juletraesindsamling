@@ -42,11 +42,9 @@ Browseren kan ikke læse eller skrive tabellen direkte. Alt går gennem funktion
 
 Hjælperne kan skrive sammen i chatten. Beskederne ligger i `chat_messages`, og de seneste 100 vises. Findes databasen allerede, så kør hele `supabase/schema.sql` igen for at tilføje chatten; ruter, PIN og adgangskode bevares.
 
-Slet alle beskeder, fx før en ny sæson:
+Administratoren kan læse og skrive i chatten fra Admin-visningen under navnet "Admin". Hjælpere kan ikke skrive under det navn.
 
-```sql
-delete from public.chat_messages;
-```
+Slet alle beskeder, fx før en ny sæson, med **Nulstil chat** i Admin-visningen.
 
 ## GitHub Pages
 
