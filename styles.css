@@ -121,3 +121,25 @@ dialog form { display: grid; gap: 8px; }
   .admin-road-row { grid-template-columns: 1fr; }
   .admin-road-status select { width: 100%; }
 }
+.car-marker {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: #1e3a8a;
+  color: white;
+  border: 2px solid white;
+  box-shadow: 0 1px 4px #0006;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.car-marker.stale { background: #6b7280; }
+.legend-car {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #1e3a8a;
+  border: 2px solid white;
+  box-shadow: 0 0 0 1px #7a8178;
+  display: inline-block;
+}

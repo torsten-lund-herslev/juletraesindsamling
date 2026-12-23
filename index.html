@@ -6,7 +6,7 @@
     <meta name="theme-color" content="#166534" />
     <title>Juletræsturen</title>
     <link rel="manifest" href="manifest.webmanifest" />
-    <link rel="stylesheet" href="styles.css?v=login1" />
+    <link rel="stylesheet" href="styles.css?v=cars1" />
   </head>
   <body>
     <header>
@@ -87,8 +87,10 @@
         </div>
         <div id="admin-road-list" class="admin-road-list"></div>
         <div class="map-legend" aria-label="Kortforklaring">
+          <span><i class="legend-available"></i>Ledig</span>
           <span><i class="legend-active"></i>I gang</span>
           <span><i class="legend-completed"></i>Afsluttet</span>
+          <span><b class="legend-car" aria-hidden="true"></b>Bil (seneste position)</span>
         </div>
         <div id="map"></div>
       </section>
@@ -153,8 +155,8 @@
       integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
       crossorigin=""
     ></script>
-    <script src="config.js?v=login1"></script>
-    <script src="roads.js?v=login1"></script>
-    <script src="app.js?v=login1"></script>
+    <script src="config.js?v=cars1"></script>
+    <script src="roads.js?v=cars1"></script>
+    <script src="app.js?v=cars1"></script>
   </body>
 </html>

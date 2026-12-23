@@ -312,10 +312,14 @@ function getPosition() {
 }
 
 let gpsWatch = null;
+let lastGpsSent = 0;
 function startGps() {
   if (!navigator.geolocation || gpsWatch !== null) return;
   gpsWatch = navigator.geolocation.watchPosition(async (position) => {
-    if (!supabaseConfigured) return;
+    if (!supabaseConfigured || !userPassword) return;
+    // At most one update every 20 seconds, to spare battery and the database.
+    if (Date.now() - lastGpsSent < 20000) return;
+    lastGpsSent = Date.now();
     try {
       await rpc("update_position", {
         p_password: userPassword,
@@ -501,48 +505,102 @@ function renderAdminMap() {
   if (!adminMap) {
     adminMap = createMap(mapElement);
     adminMapMarkers = window.L.layerGroup().addTo(adminMap);
+    // The section was just shown: let Leaflet measure it, then zoom to roads.
+    setTimeout(() => {
+      adminMap.invalidateSize();
+      if (roadBounds.length) adminMap.fitBounds(roadBounds, { padding: [20, 20] });
+    }, 0);
   } else {
     adminMapMarkers.clearLayers();
+    adminMap.invalidateSize();
   }
 
   const town = document.querySelector("#admin-town-filter").value;
-  const statusFilterValue = document.querySelector("#admin-status-filter").value;
+  addRoadMarkers(adminMapMarkers, town, { clickOpensRoad: false });
+  addCarMarkers(adminMapMarkers, town);
 
-  roads.forEach((road) => {
-    if (town !== "all" && road.town !== town) return;
-    const assignment = assignments[road.id];
-    if (!assignment) return;
-    if (statusFilterValue !== "all" && assignment.status !== statusFilterValue) return;
-
-    const color =
-      assignment.status === "completed" ? "#16a34a" : "#f97316";
-    const statusLabel =
-      assignment.status === "completed" ? "Afsluttet" : "I gang";
-    const popup =
-      `${escapeHtml(road.name)}<br>${escapeHtml(assignment.worker_name)}<br>${statusLabel}`;
-
-    if (assignment.last_lat && assignment.last_lng) {
-      window.L.circleMarker([assignment.last_lat, assignment.last_lng], {
-        radius: 9,
-        color: "#ffffff",
-        weight: 2,
-        fillColor: color,
-        fillOpacity: 0.95,
-      }).addTo(adminMapMarkers).bindPopup(popup);
-    } else {
-      const coordinates = roadCoordinates(road);
-      if (!coordinates) return;
-      window.L.circleMarker(coordinates, {
-        radius: 9,
-        color: "#ffffff",
-        weight: 2,
-        fillColor: color,
-        fillOpacity: 0.95,
-      }).addTo(adminMapMarkers).bindPopup(popup);
-    }
-  });
   document.querySelector("#admin-status").textContent =
     `${Object.keys(assignments).length} aktive eller afsluttede ruter`;
+}
+
+// Same dot for a road on both maps: colour and text by status.
+function roadMarkerInfo(road) {
+  const roadStatus = statusFor(road);
+  const assignment = assignments[road.id];
+  return {
+    color:
+      roadStatus === "completed" ? "#16a34a" :
+      roadStatus === "mine" ? "#2563eb" :
+      roadStatus === "claimed" ? "#f97316" :
+      "#dc2626",
+    label:
+      roadStatus === "completed" ? `Afsluttet af ${assignment.worker_name}` :
+      roadStatus === "mine" ? "I gang - din rute" :
+      roadStatus === "claimed" ? `I gang - ${assignment.worker_name}` :
+      `Ledig · ${road.tickets} sedler`,
+  };
+}
+
+function addRoadMarkers(layer, town, { clickOpensRoad }) {
+  roads.forEach((road) => {
+    if (town !== "all" && road.town !== town) return;
+    const coordinates = roadCoordinates(road);
+    if (!coordinates) return;
+    const { color, label } = roadMarkerInfo(road);
+
+    const marker = window.L.circleMarker(coordinates, {
+      radius: 9,
+      color: "#ffffff",
+      weight: 2,
+      fillColor: color,
+      fillOpacity: 0.95,
+    }).addTo(layer);
+
+    marker.bindPopup(
+      `${escapeHtml(road.name)}<br>${escapeHtml(road.town)}<br>${escapeHtml(label)}`
+    );
+    if (clickOpensRoad) marker.on("click", () => openRoad(road));
+  });
+}
+
+const CAR_SVG =
+  '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M18.92 6.01C18.72 5.42 18.16 5 17.5 5h-11c-.66 0-1.21.42-1.42 1.01L3 12v8c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h12v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-8l-2.08-5.99zM6.5 16c-.83 0-1.5-.67-1.5-1.5S5.67 13 6.5 13s1.5.67 1.5 1.5S7.33 16 6.5 16zm11 0c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zM5 11l1.5-4.5h11L19 11H5z"/></svg>';
+
+// A car for each helper with a route in progress, at their last GPS position.
+// A helper with several routes shares one position, so group by position.
+function addCarMarkers(layer, town) {
+  const cars = new Map();
+  roads.forEach((road) => {
+    const a = assignments[road.id];
+    if (!a || a.status !== "claimed" || a.last_lat == null || a.last_lng == null) return;
+    if (town !== "all" && road.town !== town) return;
+    const key = `${a.worker_name}|${a.last_lat}|${a.last_lng}`;
+    if (!cars.has(key)) cars.set(key, { ...a, roadNames: [] });
+    cars.get(key).roadNames.push(road.name);
+  });
+
+  cars.forEach((car) => {
+    const seen = car.last_seen_at ? new Date(car.last_seen_at) : null;
+    const minutes = seen ? Math.round((Date.now() - seen) / 60000) : null;
+    const stale = minutes === null || minutes > 15;
+    const icon = window.L.divIcon({
+      className: "",
+      html: `<div class="car-marker${stale ? " stale" : ""}">${CAR_SVG}</div>`,
+      iconSize: [30, 30],
+      iconAnchor: [15, 15],
+      popupAnchor: [0, -15],
+    });
+    const seenText = seen
+      ? `Sidst set kl. ${seen.toLocaleTimeString("da-DK", { hour: "2-digit", minute: "2-digit" })}` +
+        ` (${minutes} min siden)`
+      : "Ukendt tidspunkt";
+    window.L.marker([car.last_lat, car.last_lng], { icon, zIndexOffset: 1000 })
+      .addTo(layer)
+      .bindPopup(
+        `<b>${escapeHtml(car.worker_name)}</b><br>` +
+        `${car.roadNames.map(escapeHtml).join(", ")}<br>${escapeHtml(seenText)}`
+      );
+  });
 }
 
 // Coordinates are stored in roads.js (a point on each road, from
@@ -583,40 +641,7 @@ function renderPublicMap() {
 
   // The map always shows every road, so everyone can see what is in progress
   // and done and by whom. The status filter only applies to the list.
-  const town = townFilter.value;
-
-  roads.forEach((road) => {
-    if (town !== "all" && road.town !== town) return;
-    const roadStatus = statusFor(road);
-
-    const assignment = assignments[road.id];
-    const color =
-      roadStatus === "completed" ? "#16a34a" :
-      roadStatus === "mine" ? "#2563eb" :
-      roadStatus === "claimed" ? "#f97316" :
-      "#dc2626";
-    const statusLabel =
-      roadStatus === "completed" ? `Afsluttet af ${assignment.worker_name}` :
-      roadStatus === "mine" ? "I gang - din rute" :
-      roadStatus === "claimed" ? `I gang - ${assignment.worker_name}` :
-      `Ledig · ${road.tickets} sedler`;
-
-    const coordinates = roadCoordinates(road);
-    if (!coordinates) return;
-
-    const marker = window.L.circleMarker(coordinates, {
-      radius: 9,
-      color: "#ffffff",
-      weight: 2,
-      fillColor: color,
-      fillOpacity: 0.95,
-    }).addTo(publicMapMarkers);
-
-    marker.bindPopup(
-      `${escapeHtml(road.name)}<br>${escapeHtml(road.town)}<br>${escapeHtml(statusLabel)}`
-    );
-    marker.on("click", () => openRoad(road));
-  });
+  addRoadMarkers(publicMapMarkers, townFilter.value, { clickOpensRoad: true });
   setTimeout(() => publicMap.invalidateSize(), 0);
 }
 
@@ -640,6 +665,7 @@ townFilter.addEventListener("change", renderRoads);
 townFilter.addEventListener("change", renderPublicMap);
 statusFilter.addEventListener("change", renderRoads);
 document.querySelector("#admin-town-filter").addEventListener("change", renderAdminRoadList);
+document.querySelector("#admin-town-filter").addEventListener("change", renderAdminMap);
 document.querySelector("#admin-status-filter").addEventListener("change", renderAdminRoadList);
 
 function showLogin() {
@@ -665,6 +691,11 @@ async function refresh() {
   await loadAssignments();
   renderRoads();
   renderPublicMap();
+  // Keep sending the position after a reload while a route is in progress.
+  const driving = Object.values(assignments).some(
+    (a) => a.is_mine && a.status === "claimed"
+  );
+  if (driving) startGps();
 }
 
 async function checkPassword(password) {
