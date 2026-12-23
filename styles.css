@@ -143,3 +143,67 @@ dialog form { display: grid; gap: 8px; }
   box-shadow: 0 0 0 1px #7a8178;
   display: inline-block;
 }
+/* Above the Leaflet controls, which use z-index 1000. */
+#chat-button {
+  position: fixed;
+  right: 16px;
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  z-index: 1100;
+  padding: 8px 18px;
+  border: 2px solid white;
+  border-radius: 24px;
+  background: #166534;
+  color: white;
+  box-shadow: 0 2px 8px #0005;
+}
+#chat-unread {
+  display: inline-block;
+  min-width: 22px;
+  padding: 0 6px;
+  border-radius: 11px;
+  background: #dc2626;
+  font-size: 0.85rem;
+  line-height: 22px;
+  text-align: center;
+}
+body.admin-mode #chat-button,
+#chat-button[hidden],
+#chat-unread[hidden] { display: none; }
+/* Room to scroll the last road clear of the chat button. */
+main { padding-bottom: 80px; }
+#chat-dialog[open] {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  height: min(600px, calc(100dvh - 24px));
+}
+.chat-header { display: flex; justify-content: space-between; align-items: center; }
+.chat-header h2 { margin: 0; }
+#chat-messages {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px;
+  border-radius: 8px;
+  background: #f4f7f3;
+}
+#chat-messages > p { margin: 0; color: #687168; }
+.chat-message {
+  align-self: flex-start;
+  max-width: 85%;
+  padding: 6px 10px;
+  border: 1px solid #d5ddd2;
+  border-radius: 10px;
+  background: white;
+  overflow-wrap: anywhere;
+}
+.chat-message.mine { align-self: flex-end; background: #dcfce7; }
+.chat-message small { margin-left: 8px; color: #687168; }
+.chat-message p { margin: 2px 0 0; }
+#chat-error:empty { display: none; }
+#chat-form { display: grid; grid-template-columns: 1fr auto; }
+#chat-input { min-width: 0; padding: 8px; }
+#chat-send { background: #166534; color: white; }

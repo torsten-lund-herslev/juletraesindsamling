@@ -672,6 +672,8 @@ function showLogin() {
   loggedIn = false;
   userPassword = null;
   localStorage.removeItem(PASSWORD_KEY);
+  chatDialog.close();
+  chatButton.hidden = true;
   if (adminPin) return; // stay in admin; login shows when admin closes
   document.querySelector("#worker-section").hidden = true;
   document.querySelector("#selection-section").hidden = true;
@@ -683,6 +685,7 @@ function showApp() {
   document.querySelector("#login-section").hidden = true;
   document.querySelector("#worker-section").hidden = false;
   document.querySelector("#selection-section").hidden = false;
+  chatButton.hidden = false;
   // The map is created here, once it is visible, so it gets the right size.
   renderPublicMap();
 }
@@ -696,6 +699,7 @@ async function refresh() {
     (a) => a.is_mine && a.status === "claimed"
   );
   if (driving) startGps();
+  await loadChat();
 }
 
 async function checkPassword(password) {
@@ -729,6 +733,156 @@ document.querySelector("#help-button").addEventListener("click", () => {
   document.querySelector("#help-dialog").showModal();
 });
 
+// Chat -----------------------------------------------------------------------
+
+const CHAT_READ_KEY = "juletrae-chat-read";
+const CHAT_DEMO_KEY = "juletrae-chat-demo";
+const chatButton = document.querySelector("#chat-button");
+const chatUnread = document.querySelector("#chat-unread");
+const chatDialog = document.querySelector("#chat-dialog");
+const chatList = document.querySelector("#chat-messages");
+const chatError = document.querySelector("#chat-error");
+const chatInput = document.querySelector("#chat-input");
+const chatSend = document.querySelector("#chat-send");
+
+// Keyed by message id, so two overlapping fetches cannot show one twice.
+const chatMessages = new Map();
+let chatLastId = 0;
+
+async function fetchMessages() {
+  if (!supabaseConfigured) {
+    return JSON.parse(localStorage.getItem(CHAT_DEMO_KEY) || "[]")
+      .filter((message) => message.id > chatLastId)
+      .map((message) => ({ ...message, is_mine: message.worker_id === workerId }));
+  }
+  return rpc("list_messages", {
+    p_password: userPassword,
+    p_worker_id: workerId,
+    p_after_id: chatLastId,
+  });
+}
+
+async function loadChat() {
+  if (!loggedIn || adminPin) return;
+  try {
+    const messages = await fetchMessages();
+    if (!loggedIn) return;
+    messages.forEach((message) => {
+      chatMessages.set(message.id, message);
+      chatLastId = Math.max(chatLastId, message.id);
+    });
+    chatError.textContent = "";
+    if (messages.length) renderChat();
+    updateChatUnread();
+  } catch (error) {
+    chatError.textContent = "Kunne ikke hente beskeder: " + error.message;
+  }
+}
+
+function chatTime(value) {
+  const date = new Date(value);
+  const time = { hour: "2-digit", minute: "2-digit" };
+  return date.toDateString() === new Date().toDateString()
+    ? date.toLocaleTimeString("da-DK", time)
+    : date.toLocaleString("da-DK", { day: "numeric", month: "short", ...time });
+}
+
+function renderChat() {
+  // Follow new messages, unless the reader has scrolled up to older ones.
+  const atBottom =
+    chatList.scrollHeight - chatList.scrollTop - chatList.clientHeight < 40;
+  chatList.replaceChildren();
+  if (!chatMessages.size) {
+    const empty = document.createElement("p");
+    empty.textContent = "Ingen beskeder endnu.";
+    chatList.append(empty);
+    return;
+  }
+  [...chatMessages.values()].sort((a, b) => a.id - b.id).forEach((message) => {
+    const item = document.createElement("div");
+    item.className = message.is_mine ? "chat-message mine" : "chat-message";
+    const name = document.createElement("b");
+    name.textContent = message.worker_name + (message.is_mine ? " (dig)" : "");
+    const time = document.createElement("small");
+    time.textContent = chatTime(message.created_at);
+    const body = document.createElement("p");
+    body.textContent = message.body;
+    item.append(name, time, body);
+    chatList.append(item);
+  });
+  if (atBottom) chatList.scrollTop = chatList.scrollHeight;
+}
+
+function updateChatUnread() {
+  if (chatDialog.open) localStorage.setItem(CHAT_READ_KEY, chatLastId);
+  const lastRead = Number(localStorage.getItem(CHAT_READ_KEY)) || 0;
+  const unread = [...chatMessages.values()].filter(
+    (message) => !message.is_mine && message.id > lastRead
+  ).length;
+  chatUnread.hidden = !unread;
+  chatUnread.textContent = unread > 99 ? "99+" : unread;
+  chatUnread.setAttribute("aria-label", `${unread} nye beskeder`);
+}
+
+chatButton.addEventListener("click", () => {
+  chatDialog.showModal();
+  renderChat();
+  chatList.scrollTop = chatList.scrollHeight;
+  chatInput.focus();
+  updateChatUnread();
+  loadChat();
+});
+
+document.querySelector("#chat-close").addEventListener("click", () => chatDialog.close());
+
+document.querySelector("#chat-form").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const body = chatInput.value.trim();
+  if (!body || chatSend.disabled) return;
+  if (!workerNameInput.value.trim()) {
+    chatDialog.close();
+    workerNameInput.focus();
+    alert("Indtast dit navn først.");
+    return;
+  }
+
+  chatSend.disabled = true;
+  try {
+    if (!supabaseConfigured) {
+      const messages = JSON.parse(localStorage.getItem(CHAT_DEMO_KEY) || "[]");
+      messages.push({
+        id: (messages.at(-1)?.id || 0) + 1,
+        worker_id: workerId,
+        worker_name: workerName(),
+        body,
+        created_at: new Date().toISOString(),
+      });
+      localStorage.setItem(CHAT_DEMO_KEY, JSON.stringify(messages));
+    } else {
+      await rpc("send_message", {
+        p_password: userPassword,
+        p_worker_id: workerId,
+        p_worker_name: workerName(),
+        p_body: body,
+      });
+    }
+    chatInput.value = "";
+    await loadChat();
+    chatList.scrollTop = chatList.scrollHeight;
+  } catch (error) {
+    chatError.textContent = "Beskeden blev ikke sendt: " + error.message;
+  } finally {
+    chatSend.disabled = false;
+    chatInput.focus();
+  }
+});
+
+// Quick updates while the chat is open; otherwise the 10 second timer below
+// keeps the unread count fresh.
+setInterval(() => {
+  if (chatDialog.open) loadChat();
+}, 3000);
+
 async function start() {
   initTowns();
   if (supabaseConfigured) {
@@ -754,6 +908,7 @@ start();
 
 setInterval(async () => {
   if (!loggedIn && !adminPin) return;
+  if (!chatDialog.open) loadChat();
   await loadAssignments();
   if (loggedIn && !adminPin) {
     renderRoads();

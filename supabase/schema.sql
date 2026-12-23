@@ -249,6 +249,85 @@ $$;
 
 grant execute on function public.release_road(text, integer, text) to anon, authenticated;
 
+-- Chat -----------------------------------------------------------------------
+-- Same rule as above: no direct table access, only through the functions.
+create table if not exists public.chat_messages (
+  id bigint generated always as identity primary key,
+  worker_id text not null,
+  worker_name text not null,
+  body text not null check (length(body) between 1 and 500),
+  created_at timestamptz not null default now()
+);
+
+alter table public.chat_messages enable row level security;
+revoke all on table public.chat_messages from anon, authenticated;
+
+-- The newest 100 messages after p_after_id, oldest first.
+create or replace function public.list_messages(
+  p_password text,
+  p_worker_id text,
+  p_after_id bigint default 0
+)
+returns table (
+  id bigint,
+  worker_name text,
+  body text,
+  created_at timestamptz,
+  is_mine boolean
+)
+language plpgsql
+stable
+security definer
+set search_path = public
+as $$
+begin
+  perform private.assert_user(p_password);
+  return query
+    select r.id, r.worker_name, r.body, r.created_at,
+           coalesce(r.worker_id = p_worker_id, false)
+    from (
+      select m.*
+      from public.chat_messages m
+      where m.id > coalesce(p_after_id, 0)
+      order by m.id desc
+      limit 100
+    ) r
+    order by r.id;
+end;
+$$;
+
+grant execute on function public.list_messages(text, text, bigint) to anon, authenticated;
+
+create or replace function public.send_message(
+  p_password text,
+  p_worker_id text,
+  p_worker_name text,
+  p_body text
+)
+returns void
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  perform private.assert_user(p_password);
+  perform private.assert_worker(p_worker_id);
+
+  if nullif(trim(p_body), '') is null then
+    raise exception 'Beskeden er tom';
+  end if;
+
+  insert into public.chat_messages (worker_id, worker_name, body)
+  values (
+    p_worker_id,
+    left(coalesce(nullif(trim(p_worker_name), ''), 'Navnløs hjælper'), 60),
+    left(trim(p_body), 500)
+  );
+end;
+$$;
+
+grant execute on function public.send_message(text, text, text, text) to anon, authenticated;
+
 -- Admin functions ------------------------------------------------------------
 
 create or replace function public.verify_admin_pin(p_admin_pin text)

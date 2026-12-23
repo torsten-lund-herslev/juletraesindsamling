@@ -38,6 +38,16 @@ Uden Supabase-konfiguration fungerer appen i demo-mode i browserens lokale lager
 
 Browseren kan ikke læse eller skrive tabellen direkte. Alt går gennem funktionerne i `schema.sql`, som tjekker hjælperens id eller admin-PIN'en.
 
+### Chat
+
+Hjælperne kan skrive sammen i chatten. Beskederne ligger i `chat_messages`, og de seneste 100 vises. Findes databasen allerede, så kør hele `supabase/schema.sql` igen for at tilføje chatten; ruter, PIN og adgangskode bevares.
+
+Slet alle beskeder, fx før en ny sæson:
+
+```sql
+delete from public.chat_messages;
+```
+
 ## GitHub Pages
 
 1. Opret GitHub-repository og push denne mappe.

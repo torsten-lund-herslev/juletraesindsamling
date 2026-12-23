@@ -6,7 +6,7 @@
     <meta name="theme-color" content="#166534" />
     <title>Juletræsturen</title>
     <link rel="manifest" href="manifest.webmanifest" />
-    <link rel="stylesheet" href="styles.css?v=cars1" />
+    <link rel="stylesheet" href="styles.css?v=chat1" />
   </head>
   <body>
     <header>
@@ -107,6 +107,23 @@
       </form>
     </dialog>
 
+    <button id="chat-button" type="button" hidden>
+      Chat <span id="chat-unread" hidden></span>
+    </button>
+
+    <dialog id="chat-dialog" aria-labelledby="chat-title">
+      <div class="chat-header">
+        <h2 id="chat-title">Chat</h2>
+        <button id="chat-close" type="button">Luk</button>
+      </div>
+      <div id="chat-messages" role="log" tabindex="0" aria-label="Beskeder"></div>
+      <p id="chat-error" class="error" role="alert"></p>
+      <form id="chat-form">
+        <input id="chat-input" maxlength="500" autocomplete="off" placeholder="Skriv en besked" aria-label="Besked" required />
+        <button id="chat-send" type="submit">Send</button>
+      </form>
+    </dialog>
+
     <dialog id="help-dialog">
       <form method="dialog">
         <h2>Sådan bruger du appen</h2>
@@ -135,6 +152,9 @@
         <p>Når alle træer er samlet, så tryk på ruten og vælg <b>Marker som afsluttet</b>. Prikken bliver grøn for alle.</p>
         <p>Kan du ikke nå ruten alligevel, så vælg <b>Frigiv rute</b>. Så bliver den ledig igen for de andre.</p>
 
+        <h3>Chat med de andre</h3>
+        <p>Tryk på <b>Chat</b> nederst til højre for at skrive til alle hjælpere. Dit navn og tidspunktet vises ved hver besked. Tallet på knappen viser, hvor mange nye beskeder der er.</p>
+
         <h3>Gode råd</h3>
         <ul>
           <li>Brug samme telefon hele dagen. Appen husker dine ruter på den telefon, du valgte dem på.</li>
@@ -155,8 +175,8 @@
       integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
       crossorigin=""
     ></script>
-    <script src="config.js?v=cars1"></script>
-    <script src="roads.js?v=cars1"></script>
-    <script src="app.js?v=cars1"></script>
+    <script src="config.js?v=chat1"></script>
+    <script src="roads.js?v=chat1"></script>
+    <script src="app.js?v=chat1"></script>
   </body>
 </html>
