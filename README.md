@@ -19,7 +19,16 @@ Uden Supabase-konfiguration fungerer appen i demo-mode i browserens lokale lager
 1. Opret et gratis Supabase-projekt.
 2. Kør `supabase/schema.sql` i SQL editor.
 3. Sæt `supabaseUrl` og `supabaseAnonKey` i `config.js`.
-4. Skift `adminPin` til en hemmelig kode.
+4. Sæt admin-PIN direkte i Supabase SQL editor (mindst 8 tegn). PIN'en må aldrig stå i repoet:
+
+   ```sql
+   insert into private.admin_settings (pin) values ('DIN-HEMMELIGE-PIN')
+   on conflict (id) do update set pin = excluded.pin;
+   ```
+
+   Kør samme sætning igen for at skifte PIN.
+
+Browseren kan ikke læse eller skrive tabellen direkte. Alt går gennem funktionerne i `schema.sql`, som tjekker hjælperens id eller admin-PIN'en.
 
 ## GitHub Pages
 

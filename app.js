@@ -10,6 +10,28 @@ const roads = window.ROADS.map((road) => ({
 const config = window.APP_CONFIG || {};
 const supabaseConfigured = Boolean(config.supabaseUrl && config.supabaseAnonKey);
 
+// Worker names are typed by anyone, so they must never reach innerHTML
+// (Leaflet popups render their string as HTML) without escaping.
+function escapeHtml(value) {
+  return String(value ?? "").replace(/[&<>"']/g, (char) => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;",
+  })[char]);
+}
+
+// Set only after the database has accepted the PIN; kept in memory only.
+let adminPin = null;
+
+function rpc(name, params) {
+  return supabaseRequest(`rpc/${name}`, {
+    method: "POST",
+    body: JSON.stringify(params),
+  });
+}
+
 async function supabaseRequest(path, options = {}) {
   const response = await fetch(`${config.supabaseUrl}/rest/v1/${path}`, {
     ...options,
@@ -57,10 +79,15 @@ function workerName() {
 async function loadAssignments() {
   if (!supabaseConfigured) {
     assignments = JSON.parse(localStorage.getItem("juletrae-demo") || "{}");
+    Object.values(assignments).forEach((item) => {
+      item.is_mine = item.worker_id === workerId;
+    });
     return;
   }
   try {
-    const data = await supabaseRequest("road_assignments?select=*");
+    const data = adminPin
+      ? await rpc("admin_list_assignments", { p_admin_pin: adminPin })
+      : await rpc("list_assignments", { p_worker_id: workerId });
     assignments = Object.fromEntries(data.map((item) => [item.road_id, item]));
   } catch (error) {
     document.querySelector("#road-list").textContent =
@@ -72,7 +99,7 @@ function statusFor(road) {
   const assignment = assignments[road.id];
   if (!assignment) return "available";
   if (assignment.status === "completed") return "completed";
-  if (assignment.worker_id === workerId) return "mine";
+  if (assignment.is_mine) return "mine";
   return "claimed";
 }
 
@@ -133,19 +160,24 @@ async function claimRoad(road) {
       worker_id: workerId,
       worker_name: workerName(),
       status: "claimed",
+      is_mine: true,
     };
     localStorage.setItem("juletrae-demo", JSON.stringify(assignments));
   } else {
     try {
-      const data = await supabaseRequest("rpc/claim_road", {
-        method: "POST",
-        body: JSON.stringify({
-          p_road_id: road.id,
-          p_worker_id: workerId,
-          p_worker_name: workerName(),
-        }),
+      const data = await rpc("claim_road", {
+        p_road_id: road.id,
+        p_worker_id: workerId,
+        p_worker_name: workerName(),
       });
-      assignments[road.id] = data;
+      assignments[road.id] = {
+        road_id: data.road_id,
+        worker_name: data.worker_name,
+        status: data.status,
+        claimed_at: data.claimed_at,
+        completed_at: data.completed_at,
+        is_mine: true,
+      };
     } catch (error) {
       alert(error.message);
       await loadAssignments();
@@ -210,19 +242,12 @@ completeButton.addEventListener("click", async () => {
   } else {
     const position = await getPosition();
     try {
-      await supabaseRequest(
-        `road_assignments?road_id=eq.${selectedRoad.id}&worker_id=eq.${encodeURIComponent(workerId)}`,
-        {
-          method: "PATCH",
-          headers: { Prefer: "return=minimal" },
-          body: JSON.stringify({
-            status: "completed",
-            completed_at: new Date().toISOString(),
-            last_lat: position?.coords.latitude || null,
-            last_lng: position?.coords.longitude || null,
-          }),
-        }
-      );
+      await rpc("complete_road", {
+        p_road_id: selectedRoad.id,
+        p_worker_id: workerId,
+        p_lat: position?.coords.latitude ?? null,
+        p_lng: position?.coords.longitude ?? null,
+      });
     } catch (error) {
       alert(error.message);
     }
@@ -240,12 +265,9 @@ releaseButton.addEventListener("click", async () => {
     localStorage.setItem("juletrae-demo", JSON.stringify(assignments));
   } else {
     try {
-      await supabaseRequest("rpc/release_road", {
-        method: "POST",
-        body: JSON.stringify({
-          p_road_id: selectedRoad.id,
-          p_worker_id: workerId,
-        }),
+      await rpc("release_road", {
+        p_road_id: selectedRoad.id,
+        p_worker_id: workerId,
       });
     } catch (error) {
       alert(error.message);
@@ -274,18 +296,11 @@ function startGps() {
   gpsWatch = navigator.geolocation.watchPosition(async (position) => {
     if (!supabaseConfigured) return;
     try {
-      await supabaseRequest(
-        `road_assignments?worker_id=eq.${encodeURIComponent(workerId)}&status=eq.claimed`,
-        {
-          method: "PATCH",
-          headers: { Prefer: "return=minimal" },
-          body: JSON.stringify({
-            last_lat: position.coords.latitude,
-            last_lng: position.coords.longitude,
-            last_seen_at: new Date().toISOString(),
-          }),
-        }
-      );
+      await rpc("update_position", {
+        p_worker_id: workerId,
+        p_lat: position.coords.latitude,
+        p_lng: position.coords.longitude,
+      });
     } catch (_) {}
   }, () => {}, {
     enableHighAccuracy: true,
@@ -293,12 +308,25 @@ function startGps() {
   });
 }
 
-document.querySelector("#admin-button").addEventListener("click", () => {
+document.querySelector("#admin-button").addEventListener("click", async () => {
   const pin = prompt("Admin PIN");
-  if (pin !== config.adminPin) {
-    alert("Forkert PIN.");
-    return;
+  if (!pin) return;
+
+  // Demo mode keeps data in this browser only, so any PIN opens admin there.
+  if (supabaseConfigured) {
+    try {
+      const ok = await rpc("verify_admin_pin", { p_admin_pin: pin });
+      if (!ok) {
+        alert("Forkert PIN.");
+        return;
+      }
+    } catch (error) {
+      alert(error.message);
+      return;
+    }
   }
+  adminPin = pin;
+  await loadAssignments();
   document.body.classList.add("admin-mode");
   document.querySelector("#selection-section").hidden = true;
   document.querySelector("#worker-section").hidden = true;
@@ -307,7 +335,10 @@ document.querySelector("#admin-button").addEventListener("click", () => {
   renderAdminMap();
 });
 
-document.querySelector("#close-admin").addEventListener("click", () => {
+document.querySelector("#close-admin").addEventListener("click", async () => {
+  adminPin = null;
+  await loadAssignments();
+  renderRoads();
   document.body.classList.remove("admin-mode");
   document.querySelector("#admin-section").hidden = true;
   document.querySelector("#worker-section").hidden = false;
@@ -323,10 +354,7 @@ document.querySelector("#reset-roads").addEventListener("click", async () => {
     localStorage.removeItem("juletrae-demo");
   } else {
     try {
-      await supabaseRequest("rpc/reset_all_roads", {
-        method: "POST",
-        body: JSON.stringify({ p_admin_pin: config.adminPin }),
-      });
+      await rpc("reset_all_roads", { p_admin_pin: adminPin });
       await loadAssignments();
     } catch (error) {
       alert(error.message);
@@ -378,14 +406,11 @@ async function setAdminRoadStatus(road, status) {
     localStorage.setItem("juletrae-demo", JSON.stringify(assignments));
   } else {
     try {
-      await supabaseRequest("rpc/set_admin_road_status", {
-        method: "POST",
-        body: JSON.stringify({
-          p_admin_pin: config.adminPin,
-          p_road_id: road.id,
-          p_status: status,
-          p_worker_name: workerName.trim(),
-        }),
+      await rpc("set_admin_road_status", {
+        p_admin_pin: adminPin,
+        p_road_id: road.id,
+        p_status: status,
+        p_worker_name: workerName.trim(),
       });
       await loadAssignments();
     } catch (error) {
@@ -472,7 +497,8 @@ function renderAdminMap() {
       assignment.status === "completed" ? "#16a34a" : "#f97316";
     const statusLabel =
       assignment.status === "completed" ? "Afsluttet" : "I gang";
-    const popup = `${road.name}<br>${assignment.worker_name}<br>${statusLabel}`;
+    const popup =
+      `${escapeHtml(road.name)}<br>${escapeHtml(assignment.worker_name)}<br>${statusLabel}`;
 
     if (assignment.last_lat && assignment.last_lng) {
       window.L.circleMarker([assignment.last_lat, assignment.last_lng], {
@@ -496,7 +522,7 @@ function renderAdminMap() {
           fillColor: currentColor,
           fillOpacity: 0.95,
         }).addTo(adminMapMarkers).bindPopup(
-          `${road.name}<br>${current.worker_name}<br>${currentStatus}`
+          `${escapeHtml(road.name)}<br>${escapeHtml(current.worker_name)}<br>${currentStatus}`
         );
       });
     }
@@ -595,7 +621,9 @@ function renderPublicMap() {
         fillOpacity: 0.95,
       }).addTo(publicMapMarkers);
 
-      marker.bindPopup(`${road.name}<br>${road.town}<br>${statusLabel}`);
+      marker.bindPopup(
+        `${escapeHtml(road.name)}<br>${escapeHtml(road.town)}<br>${escapeHtml(statusLabel)}`
+      );
       marker.on("click", () => openRoad(road));
     });
   });
