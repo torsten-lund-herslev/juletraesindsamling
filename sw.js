@@ -1,4 +1,4 @@
-const CACHE = "juletrae-v18";
+const CACHE = "juletrae-v19";
 const ASSETS = [
   "./",
   "./index.html",

@@ -23,7 +23,8 @@ button, input, select {
   border: 1px solid #bdc7bb;
   font: inherit;
 }
-button { padding: 8px 12px; cursor: pointer; background: white; }
+/* Set the text colour too: Safari makes it white on a form's submit button. */
+button { padding: 8px 12px; cursor: pointer; background: white; color: #172018; }
 header button { border-color: white; color: #166534; }
 .header-buttons { display: flex; gap: 8px; flex-shrink: 0; }
 main { max-width: 760px; margin: 0 auto; padding: 12px; }
