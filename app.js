@@ -240,8 +240,9 @@ async function claimRoad(road) {
   selectedRoad = road;
   renderRoads();
   renderPublicMap();
-  openRoad(road);
+  gpsDenied = false; // choosing a route is a good time to ask again
   startGps();
+  openRoad(road);
 }
 
 function openRoad(road) {
@@ -276,7 +277,8 @@ function openRoad(road) {
     const existing = dialog.querySelector("[data-claim]");
     if (existing) existing.remove();
   }
-  dialog.showModal();
+  // Already open after claiming. Some browsers throw if it is opened twice.
+  if (!dialog.open) dialog.showModal();
 }
 
 directionsButton.addEventListener("click", () => {
@@ -349,6 +351,27 @@ function getPosition() {
 
 let gpsWatch = null;
 let lastGpsSent = 0;
+let lastFix = 0;
+let gpsDenied = false;
+
+function hasActiveRoute() {
+  return Object.values(assignments).some((a) => a.is_mine && a.status === "claimed");
+}
+
+// Safari can stop reporting positions without an error, for example after the
+// page is reloaded. Starting the watch again gets it going.
+function keepGpsRunning() {
+  if (!hasActiveRoute() || gpsDenied) return;
+  if (gpsWatch !== null && Date.now() - lastFix > 25000) stopGps();
+  startGps();
+}
+
+function showGpsStatus() {
+  document.querySelector("#gps-status").textContent = gpsDenied
+    ? "Appen har ikke adgang til din placering, så arrangøren kan ikke se din bil. Tillad placering for siden i telefonens indstillinger, og genindlæs siden."
+    : "";
+}
+
 function stopGps() {
   if (gpsWatch === null) return;
   navigator.geolocation.clearWatch(gpsWatch);
@@ -357,7 +380,11 @@ function stopGps() {
 
 function startGps() {
   if (!navigator.geolocation || gpsWatch !== null) return;
+  lastFix = Date.now();
   gpsWatch = navigator.geolocation.watchPosition(async (position) => {
+    lastFix = Date.now();
+    gpsDenied = false;
+    showGpsStatus();
     if (!supabaseConfigured || !userPassword || !checkSession()) return;
     // At most one update every 20 seconds, to spare battery and the database.
     if (Date.now() - lastGpsSent < 20000) return;
@@ -370,9 +397,14 @@ function startGps() {
         p_lng: position.coords.longitude,
       });
     } catch (_) {}
-  }, () => {}, {
+  }, (error) => {
+    // The 10 second timer tries again, unless the user has said no.
+    stopGps();
+    gpsDenied = error.code === error.PERMISSION_DENIED;
+    showGpsStatus();
+  }, {
     enableHighAccuracy: true,
-    maximumAge: 30000,
+    maximumAge: 10000,
   });
 }
 
@@ -439,18 +471,54 @@ async function openAdmin(pin) {
 }
 
 const logoutButton = document.querySelector("#logout-button");
-logoutButton.addEventListener("click", () => {
-  const active = Object.values(assignments).filter(
-    (a) => a.is_mine && a.status === "claimed"
-  ).length;
-  // The admin list does not say which routes belong to this phone.
-  const warning = active
-    ? `Du har ${active} ${active === 1 ? "rute" : "ruter"} i gang. `
-    : adminPin && loggedIn ? "Har du selv ruter i gang? " : "";
-  const question = warning
-    ? warning + "Afslut eller frigiv dem først. Når du er logget ud, kan kun arrangøren ændre dem.\n\nLog ud alligevel?"
-    : "Log ud og slet appens data på denne telefon?";
-  if (confirm(question)) endSession({ automatic: false });
+
+// Always ask the database: the local list can be a few seconds old, and the
+// admin list does not say which routes belong to this phone.
+async function myActiveRoutes() {
+  const list = loggedIn && supabaseConfigured
+    ? await rpc("list_assignments", { p_password: userPassword, p_worker_id: workerId })
+    : Object.values(assignments);
+  return list.filter((a) => a.is_mine && a.status === "claimed");
+}
+
+// Logging out deletes the helper id, so routes in progress are released first.
+// Otherwise nobody but the administrator could change them.
+logoutButton.addEventListener("click", async () => {
+  if (logoutButton.disabled) return;
+  logoutButton.disabled = true;
+  try {
+    let active = [];
+    let problem = "";
+    try {
+      active = await myActiveRoutes();
+    } catch (error) {
+      problem = error.message;
+    }
+    const count = active.length === 1 ? "1 rute" : `${active.length} ruter`;
+    const question = active.length
+      ? `Du har ${count} i gang. Hvis du logger ud, bliver de ledige igen for andre. Er du færdig med en rute, så marker den som afsluttet først.\n\nLog ud?`
+      : "Log ud og slet appens data på denne telefon?";
+    if (!problem && !confirm(question)) return;
+    if (supabaseConfigured) {
+      try {
+        for (const route of active) {
+          await rpc("release_road", {
+            p_password: userPassword,
+            p_road_id: route.road_id,
+            p_worker_id: workerId,
+          });
+        }
+      } catch (error) {
+        problem = error.message;
+      }
+    }
+    if (problem && !confirm(
+      `Dine ruter kunne ikke frigives (${problem}). Logger du ud nu, kan kun arrangøren ændre dem.\n\nLog ud alligevel?`
+    )) return;
+    endSession({ automatic: false });
+  } finally {
+    logoutButton.disabled = false;
+  }
 });
 
 document.querySelector("#close-admin").addEventListener("click", async () => {
@@ -813,10 +881,7 @@ async function refresh() {
   renderRoads();
   renderPublicMap();
   // Keep sending the position after a reload while a route is in progress.
-  const driving = Object.values(assignments).some(
-    (a) => a.is_mine && a.status === "claimed"
-  );
-  if (driving) startGps();
+  keepGpsRunning();
   await loadChat();
 }
 
@@ -1063,7 +1128,9 @@ start();
 
 // Phones pause timers in the background, so also check when the app returns.
 document.addEventListener("visibilitychange", () => {
-  if (!document.hidden) checkSession();
+  if (document.hidden || !checkSession()) return;
+  stopGps();
+  keepGpsRunning();
 });
 
 // Logging out in one tab also logs out the others, so none keeps tracking.
@@ -1080,6 +1147,7 @@ setInterval(async () => {
     renderRoads();
     renderPublicMap();
   }
+  keepGpsRunning();
   if (!document.querySelector("#admin-section").hidden) {
     renderAdminMap();
     renderAdminRoadList();

@@ -6,6 +6,7 @@ is answered by the local database. The password and PIN below are test values.
 import functools
 import http.server
 import json
+import os
 import pathlib
 import sys
 import tempfile
@@ -91,20 +92,26 @@ def fake_api(db, calls):
 
 
 class App:
-    """Edge running the app, with every database call sent to the local database."""
+    """Edge (or WebKit, if TEST_BROWSER=webkit) running the app, with every database call sent to the local database."""
 
     def __init__(self, playwright, db):
         self.url = serve_app()
         self.calls = []  # names of the database functions the app has called
         self.messages = []  # alert and confirm texts, all accepted
         self._api = fake_api(db, self.calls)
-        self._browser = playwright.chromium.launch(channel="msedge")
+        if os.environ.get("TEST_BROWSER") == "webkit":
+            self._browser = playwright.webkit.launch()
+        else:
+            self._browser = playwright.chromium.launch(channel="msedge")
 
     def close(self):
         self._browser.close()
 
-    def open(self, **options):
-        """A new phone: separate storage, not logged in."""
+    def open(self, fast_timers=False, **options):
+        """A new phone: separate storage, not logged in.
+
+        fast_timers runs the app's repeating timers 10 times faster.
+        """
         context = self._browser.new_context(
             **{"viewport": {"width": 390, "height": 780}, **options},
             service_workers="block",
@@ -114,6 +121,19 @@ class App:
         page = context.new_page()
         page.on("pageerror", lambda error: ok(f"no script error: {error}", False))
         page.on("dialog", self._accept)
+        # As older browsers: opening a dialog twice is an error.
+        context.add_init_script(
+            "const show = HTMLDialogElement.prototype.showModal;"
+            "HTMLDialogElement.prototype.showModal = function () {"
+            "  if (this.open) throw new Error('dialog is already open');"
+            "  return show.call(this);"
+            "};"
+        )
+        if fast_timers:
+            context.add_init_script(
+                "const repeat = window.setInterval;"
+                "window.setInterval = (run, ms) => repeat(run, ms / 10);"
+            )
         page.goto(self.url)
         return page
 

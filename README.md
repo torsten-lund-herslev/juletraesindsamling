@@ -48,7 +48,7 @@ Slet alle beskeder, fx før en ny sæson, med **Nulstil chat** i Admin-visningen
 
 ### Log ud
 
-**Log ud** stopper GPS og sletter appens data i browseren (hjælper-id, navn, adgangskode). Hjælperen mister dermed kontrollen over sine igangværende ruter, som administratoren så må ændre.
+**Log ud** frigiver hjælperens igangværende ruter, stopper GPS og sletter appens data i browseren (hjælper-id, navn, adgangskode).
 
 Alle logges automatisk ud 4 timer efter login (`SESSION_MS` i `app.js`). Her beholdes hjælper-id og navn, så hjælperen kan logge ind igen og gøre ruterne færdige.
 
@@ -62,6 +62,8 @@ python tests/test_routes.py
 python tests/test_chat.py
 python tests/test_session.py
 ```
+
+Browsertestene kan også køres i WebKit, Safaris motor: kør `playwright install webkit`, og sæt miljøvariablen `TEST_BROWSER` til `webkit`.
 
 Hvert script slutter med `ALL OK` eller en liste over de tjek, der fejlede.
 

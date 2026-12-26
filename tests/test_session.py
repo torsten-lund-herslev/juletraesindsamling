@@ -23,30 +23,45 @@ def age_login(page, milliseconds):
     )
 
 
-def sends_position(page):
-    """Moves the phone and reports whether the app sent the new position."""
+def sends_position(page, wait=8000):
+    """Drives and reports whether a new position reached the database.
+
+    WebKit stops reporting after a reload, so allow time for the app's timer to
+    start GPS again.
+    """
     global latitude
-    latitude += 0.001
-    before = app.calls.count("update_position")
-    page.evaluate("lastGpsSent = 0")  # skip the 20 second pause
-    page.context.set_geolocation({"latitude": latitude, "longitude": 9.61})
-    page.wait_for_timeout(1500)
-    return app.calls.count("update_position") > before
+    start = latitude
+    for _ in range(wait // 500):
+        latitude += 0.0001
+        page.context.set_geolocation({"latitude": latitude, "longitude": 9.61})
+        # Skip the 20 second pause between updates and the 25 second GPS limit.
+        page.evaluate("lastGpsSent = 0; lastFix = Math.min(lastFix, Date.now() - 24000)")
+        page.wait_for_timeout(500)
+        rows = db.execute("select * from admin_list_assignments(%s)", (PIN,)).fetchall()
+        if any((row["last_lat"] or 0) > start for row in rows):
+            return True
+    return False
+
+
+def choose_road(page, name):
+    page.select_option("#status-filter", "available")
+    page.locator(".road", has_text=name).first.click()
+    page.click("[data-claim]")
+    page.wait_for_selector("#complete-button:visible")
+    page.click("#road-dialog button[value=cancel]")
 
 
 db, server = start_database()
 with sync_playwright() as playwright:
     app = App(playwright, db)
     page = app.open(
+        fast_timers=True,
         viewport={"width": 360, "height": 780},
         geolocation={"latitude": latitude, "longitude": 9.6},
         permissions=["geolocation"],
     )
     log_in(page, "Anna")
-    page.locator(".road", has_text="Druehaven").first.click()
-    page.click("[data-claim]")
-    page.wait_for_selector("#complete-button:visible")
-    page.click("#road-dialog button[value=cancel]")
+    choose_road(page, "Druehaven")
     ok("position sent while driving", sends_position(page))
     helper_id = stored(page, "worker-id")
 
@@ -68,9 +83,9 @@ with sync_playwright() as playwright:
     page.click("#close-admin")
     page.wait_for_selector(HELPER)
 
-    # Automatic logout. The app checks every 10 seconds.
+    # Automatic logout. The app checks every 10 seconds, here every second.
     age_login(page, LIMIT - MINUTE)
-    page.wait_for_timeout(11000)
+    page.wait_for_timeout(2500)
     ok("still logged in after 3 h 59 min", page.is_visible(HELPER))
     page.evaluate("localStorage.removeItem('juletrae-login-time')")
     page.reload()
@@ -83,7 +98,7 @@ with sync_playwright() as playwright:
     ok("automatic logout after 4 hours", page.is_visible(LOGIN))
     ok("password deleted", stored(page, "password") is None)
     ok("helper id kept", stored(page, "worker-id") == helper_id)
-    ok("no position after automatic logout", not sends_position(page))
+    ok("no position after automatic logout", not sends_position(page, 3000))
 
     log_in(page)
     page.select_option("#status-filter", "mine")
@@ -115,13 +130,38 @@ with sync_playwright() as playwright:
         "everything cleared, new helper id",
         keys == ["juletrae-worker-id"] and stored(page, "worker-id") != helper_id,
     )
-    ok("no position after logout", not sends_position(page))
+    ok("no position after logout", not sends_position(page, 3000))
+    rows = db.execute("select * from admin_list_assignments(%s)", (PIN,)).fetchall()
+    ok("routes released on logout", not rows)
+
+    # Log in again and choose a route
+    log_in(page, "Anna")
+    choose_road(page, "Rosenhaven")
+    ok("position sent after logging in again", sends_position(page))
+    open_admin(page)
+    app.messages.clear()
+    page.click("#logout-button")  # from admin
+    page.wait_for_selector(LOGIN)
+    ok("warns from admin too", "Du har 1 rute i gang" in app.messages[0])
+    rows = db.execute("select * from admin_list_assignments(%s)", (PIN,)).fetchall()
+    ok("routes released from admin too", not rows)
 
     # Admin without a helper login has its own limit
     open_admin(page, PIN)
     page.evaluate("ms => { adminSince = Date.now() - ms; }", LIMIT)
     page.wait_for_selector(LOGIN, timeout=13000)
     ok("admin is logged out after 4 hours", page.evaluate("adminPin") is None)
+
+    # A phone that refuses to share its position
+    denied = app.open(permissions=[])
+    denied.evaluate(
+        "() => { navigator.geolocation.watchPosition = (ok, fail) => {"
+        "  setTimeout(() => fail({ code: 1, PERMISSION_DENIED: 1 }), 0); return 1; }; }"
+    )
+    log_in(denied, "Bo")
+    choose_road(denied, "Blomsterhaven")
+    denied.wait_for_selector("#gps-status >> text=ikke adgang")
+    ok("tells the helper when location is refused", True)
 
     app.close()
 finish(db, server)
