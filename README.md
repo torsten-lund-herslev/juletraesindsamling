@@ -52,6 +52,19 @@ Slet alle beskeder, fx før en ny sæson, med **Nulstil chat** i Admin-visningen
 
 Alle logges automatisk ud 4 timer efter login (`SESSION_MS` i `app.js`). Her beholdes hjælper-id og navn, så hjælperen kan logge ind igen og gøre ruterne færdige.
 
+## Test
+
+Testene kræver Python og Microsoft Edge. De bruger en midlertidig lokal PostgreSQL og rører aldrig den rigtige database.
+
+```powershell
+pip install -r tests/requirements.txt
+python tests/test_routes.py
+python tests/test_chat.py
+python tests/test_session.py
+```
+
+Hvert script slutter med `ALL OK` eller en liste over de tjek, der fejlede.
+
 ## GitHub Pages
 
 1. Opret GitHub-repository og push denne mappe.
