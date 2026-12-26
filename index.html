@@ -6,7 +6,7 @@
     <meta name="theme-color" content="#166534" />
     <title>Juletræsturen</title>
     <link rel="manifest" href="manifest.webmanifest" />
-    <link rel="stylesheet" href="styles.css?v=chat2" />
+    <link rel="stylesheet" href="styles.css?v=logout1" />
   </head>
   <body>
     <header>
@@ -14,6 +14,7 @@
       <div class="header-buttons">
         <button id="help-button" type="button">Hjælp</button>
         <button id="admin-button" type="button">Admin</button>
+        <button id="logout-button" type="button" hidden>Log ud</button>
       </div>
     </header>
 
@@ -97,6 +98,17 @@
       </section>
     </main>
 
+    <dialog id="pin-dialog" aria-labelledby="pin-title">
+      <form id="pin-form">
+        <h2 id="pin-title">Administration</h2>
+        <label for="pin-input">Admin-PIN</label>
+        <input id="pin-input" type="password" autocomplete="off" required />
+        <p id="pin-error" class="error" role="alert"></p>
+        <button id="pin-submit" type="submit">Åbn</button>
+        <button id="pin-cancel" type="button">Annuller</button>
+      </form>
+    </dialog>
+
     <dialog id="road-dialog">
       <form method="dialog">
         <h2 id="dialog-title"></h2>
@@ -156,6 +168,10 @@
         <h3>Chat med de andre</h3>
         <p>Tryk på <b>Chat</b> nederst til højre for at skrive til alle hjælpere og arrangøren, som skriver under navnet <b>Admin</b>. Dit navn og tidspunktet vises ved hver besked. Tallet på knappen viser, hvor mange nye beskeder der er.</p>
 
+        <h3>Log ud</h3>
+        <p>Tryk på <b>Log ud</b> øverst, når du er færdig. Så holder telefonen op med at sende din position, og dit navn, adgangskoden og appens øvrige data slettes fra telefonen. Afslut eller frigiv dine ruter først, for bagefter kan kun arrangøren ændre dem.</p>
+        <p>Appen logger dig automatisk ud 4 timer efter, at du loggede ind. Kører du stadig, så log ind igen på samme telefon. Dine ruter er der stadig.</p>
+
         <h3>Gode råd</h3>
         <ul>
           <li>Brug samme telefon hele dagen. Appen husker dine ruter på den telefon, du valgte dem på.</li>
@@ -176,8 +192,8 @@
       integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
       crossorigin=""
     ></script>
-    <script src="config.js?v=chat2"></script>
-    <script src="roads.js?v=chat2"></script>
-    <script src="app.js?v=chat2"></script>
+    <script src="config.js?v=logout1"></script>
+    <script src="roads.js?v=logout1"></script>
+    <script src="app.js?v=logout1"></script>
   </body>
 </html>

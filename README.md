@@ -46,6 +46,12 @@ Administratoren kan læse og skrive i chatten fra Admin-visningen under navnet "
 
 Slet alle beskeder, fx før en ny sæson, med **Nulstil chat** i Admin-visningen.
 
+### Log ud
+
+**Log ud** stopper GPS og sletter appens data i browseren (hjælper-id, navn, adgangskode). Hjælperen mister dermed kontrollen over sine igangværende ruter, som administratoren så må ændre.
+
+Alle logges automatisk ud 4 timer efter login (`SESSION_MS` i `app.js`). Her beholdes hjælper-id og navn, så hjælperen kan logge ind igen og gøre ruterne færdige.
+
 ## GitHub Pages
 
 1. Opret GitHub-repository og push denne mappe.

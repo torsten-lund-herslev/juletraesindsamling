@@ -31,6 +31,42 @@ const PASSWORD_KEY = "juletrae-password";
 let userPassword = localStorage.getItem(PASSWORD_KEY);
 let loggedIn = !supabaseConfigured;
 
+// Everyone is logged out this long after logging in, so nobody forgets.
+const SESSION_MS = 4 * 60 * 60 * 1000;
+const LOGIN_TIME_KEY = "juletrae-login-time";
+const AUTO_LOGOUT_KEY = "juletrae-auto-logout";
+let adminSince = null;
+
+function sessionExpired() {
+  const loginTime = Number(localStorage.getItem(LOGIN_TIME_KEY));
+  return [userPassword && loginTime, adminSince].some(
+    (since) => since && Date.now() - since >= SESSION_MS
+  );
+}
+
+// The reload stops GPS and timers and wipes everything held in memory.
+function endSession({ automatic }) {
+  stopGps();
+  if (automatic) {
+    // Keep the helper id and name, so a helper who is still driving can log in
+    // again and finish their routes.
+    localStorage.removeItem(PASSWORD_KEY);
+    localStorage.removeItem(LOGIN_TIME_KEY);
+    sessionStorage.setItem(AUTO_LOGOUT_KEY, "1");
+  } else {
+    Object.keys(localStorage)
+      .filter((key) => key.startsWith("juletrae-"))
+      .forEach((key) => localStorage.removeItem(key));
+  }
+  location.reload();
+}
+
+function checkSession() {
+  if (!sessionExpired()) return true;
+  endSession({ automatic: true });
+  return false;
+}
+
 async function rpc(name, params) {
   try {
     return await supabaseRequest(`rpc/${name}`, {
@@ -313,10 +349,16 @@ function getPosition() {
 
 let gpsWatch = null;
 let lastGpsSent = 0;
+function stopGps() {
+  if (gpsWatch === null) return;
+  navigator.geolocation.clearWatch(gpsWatch);
+  gpsWatch = null;
+}
+
 function startGps() {
   if (!navigator.geolocation || gpsWatch !== null) return;
   gpsWatch = navigator.geolocation.watchPosition(async (position) => {
-    if (!supabaseConfigured || !userPassword) return;
+    if (!supabaseConfigured || !userPassword || !checkSession()) return;
     // At most one update every 20 seconds, to spare battery and the database.
     if (Date.now() - lastGpsSent < 20000) return;
     lastGpsSent = Date.now();
@@ -334,24 +376,54 @@ function startGps() {
   });
 }
 
-document.querySelector("#admin-button").addEventListener("click", async () => {
-  const pin = prompt("Admin PIN");
-  if (!pin) return;
+const pinDialog = document.querySelector("#pin-dialog");
+const pinInput = document.querySelector("#pin-input");
+const pinError = document.querySelector("#pin-error");
+const pinSubmit = document.querySelector("#pin-submit");
+
+document.querySelector("#admin-button").addEventListener("click", () => {
+  if (adminPin) return;
+  pinError.textContent = "";
+  pinDialog.showModal();
+  pinInput.focus();
+});
+
+document.querySelector("#pin-cancel").addEventListener("click", () => pinDialog.close());
+pinDialog.addEventListener("close", () => {
+  pinInput.value = "";
+});
+
+document.querySelector("#pin-form").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const pin = pinInput.value;
+  if (!pin || pinSubmit.disabled) return;
+  pinError.textContent = "";
 
   // Demo mode keeps data in this browser only, so any PIN opens admin there.
   if (supabaseConfigured) {
+    pinSubmit.disabled = true;
     try {
       const ok = await rpc("verify_admin_pin", { p_admin_pin: pin });
+      if (!pinDialog.open) return; // cancelled while waiting
       if (!ok) {
-        alert("Forkert PIN.");
+        pinError.textContent = "Forkert PIN. Prøv igen.";
+        pinInput.select();
         return;
       }
     } catch (error) {
-      alert(error.message);
+      pinError.textContent = "Kunne ikke tjekke PIN: " + error.message;
       return;
+    } finally {
+      pinSubmit.disabled = false;
     }
   }
+  pinDialog.close();
+  await openAdmin(pin);
+});
+
+async function openAdmin(pin) {
   adminPin = pin;
+  adminSince = Date.now();
   await loadAssignments();
   document.body.classList.add("admin-mode");
   document.querySelector("#login-section").hidden = true;
@@ -359,14 +431,31 @@ document.querySelector("#admin-button").addEventListener("click", async () => {
   document.querySelector("#worker-section").hidden = true;
   document.querySelector("#admin-section").hidden = false;
   chatButton.hidden = false;
+  logoutButton.hidden = false;
   renderAdminRoadList();
   renderAdminMap();
   clearChat();
   await loadChat();
+}
+
+const logoutButton = document.querySelector("#logout-button");
+logoutButton.addEventListener("click", () => {
+  const active = Object.values(assignments).filter(
+    (a) => a.is_mine && a.status === "claimed"
+  ).length;
+  // The admin list does not say which routes belong to this phone.
+  const warning = active
+    ? `Du har ${active} ${active === 1 ? "rute" : "ruter"} i gang. `
+    : adminPin && loggedIn ? "Har du selv ruter i gang? " : "";
+  const question = warning
+    ? warning + "Afslut eller frigiv dem først. Når du er logget ud, kan kun arrangøren ændre dem.\n\nLog ud alligevel?"
+    : "Log ud og slet appens data på denne telefon?";
+  if (confirm(question)) endSession({ automatic: false });
 });
 
 document.querySelector("#close-admin").addEventListener("click", async () => {
   adminPin = null;
+  adminSince = null;
   if (loggedIn) {
     await loadAssignments();
     renderRoads();
@@ -697,9 +786,12 @@ function showLogin() {
   loggedIn = false;
   userPassword = null;
   localStorage.removeItem(PASSWORD_KEY);
+  localStorage.removeItem(LOGIN_TIME_KEY);
+  stopGps();
   if (adminPin) return; // stay in admin; login shows when admin closes
   chatDialog.close();
   chatButton.hidden = true;
+  logoutButton.hidden = true;
   document.querySelector("#worker-section").hidden = true;
   document.querySelector("#selection-section").hidden = true;
   document.querySelector("#login-section").hidden = false;
@@ -711,6 +803,7 @@ function showApp() {
   document.querySelector("#worker-section").hidden = false;
   document.querySelector("#selection-section").hidden = false;
   chatButton.hidden = false;
+  logoutButton.hidden = false;
   // The map is created here, once it is visible, so it gets the right size.
   renderPublicMap();
 }
@@ -748,6 +841,7 @@ document.querySelector("#login-form").addEventListener("submit", async (event) =
   }
   userPassword = input.value;
   localStorage.setItem(PASSWORD_KEY, userPassword);
+  localStorage.setItem(LOGIN_TIME_KEY, Date.now());
   loggedIn = true;
   input.value = "";
   showApp();
@@ -935,7 +1029,17 @@ setInterval(() => {
 }, 3000);
 
 async function start() {
+  if (!checkSession()) return;
   initTowns();
+  if (sessionStorage.getItem(AUTO_LOGOUT_KEY)) {
+    sessionStorage.removeItem(AUTO_LOGOUT_KEY);
+    document.querySelector("#login-error").textContent =
+      "Du er logget ud automatisk efter 4 timer. Log ind igen, hvis du stadig kører.";
+  }
+  // Logged in before the 4 hour limit existed: count from now.
+  if (userPassword && !localStorage.getItem(LOGIN_TIME_KEY)) {
+    localStorage.setItem(LOGIN_TIME_KEY, Date.now());
+  }
   if (supabaseConfigured) {
     let ok = false;
     if (userPassword) {
@@ -957,7 +1061,18 @@ async function start() {
 
 start();
 
+// Phones pause timers in the background, so also check when the app returns.
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) checkSession();
+});
+
+// Logging out in one tab also logs out the others, so none keeps tracking.
+window.addEventListener("storage", (event) => {
+  if (event.key === PASSWORD_KEY && !event.newValue && userPassword) location.reload();
+});
+
 setInterval(async () => {
+  if (!checkSession()) return;
   if (!loggedIn && !adminPin) return;
   if (!chatDialog.open) loadChat();
   await loadAssignments();
